@@ -1,0 +1,254 @@
+{
+  "description": "阶段9回归测试固定输入 - blocked场景：阶段八验收blocked（分支不存在），阶段九无法做决策",
+  "fixture_version": "1.0.0",
+  "inputs": {
+    "stage5_output": {
+      "run_id": "gitea-testowner-testrepo-5-20260511143000",
+      "stage_attempt_id": "gitea-testowner-testrepo-5-20260511143000-s5-a1",
+      "stage": 5,
+      "stage_name": "任务合约生成",
+      "status": "pass",
+      "generated_at": "2026-05-11T14:35:00Z",
+      "attempt": 1,
+      "policy_versions": {
+        "lifecycle_doc": "docs/任务生命周期.md",
+        "stage_guide": "docs/阶段执行指南.md",
+        "architecture_doc": "docs/架构设计.md",
+        "skill": "skills/task-rewrite.md"
+      },
+      "inputs": [],
+      "evidence_refs": [],
+      "outputs": {
+        "contract_id": "testowner-testrepo-5-contract-20260511143500",
+        "frozen": true,
+        "frozen_at": "2026-05-11T14:35:00Z",
+        "issue": {
+          "owner": "testowner",
+          "repo": "testrepo",
+          "issue_number": 5,
+          "title": "希望左侧列表里面能够新增加一个自定义名称"
+        },
+        "task_goal": "在 testrepo 的左侧列表组件中增加自定义名称功能",
+        "context_used": [],
+        "code_facts": [],
+        "assumptions": [],
+        "missing_information": [],
+        "allowed_files": [
+          "src/components/Sidebar.tsx",
+          "src/components/SidebarItem.tsx"
+        ],
+        "forbidden_scope": [
+          "do_not_modify_api_contracts"
+        ],
+        "concrete_tasks": [
+          "在 SidebarItem 组件中添加自定义名称输入入口"
+        ],
+        "acceptance_criteria": [
+          "列表项有设置自定义名称入口",
+          "设置后显示自定义名称"
+        ],
+        "verification_commands": [
+          {
+            "command": "npm run build",
+            "required": true,
+            "timeout_seconds": 300
+          }
+        ],
+        "worker_required_output": [
+          "修改摘要",
+          "修改文件列表",
+          "验证命令结果",
+          "未验证内容",
+          "风险说明"
+        ],
+        "tasks_markdown_path": "contracts/testowner-testrepo-5-contract-20260511143500.md"
+      },
+      "decisions": [],
+      "failure": null,
+      "metrics": {
+        "duration_seconds": 0.03,
+        "commands_run": 0,
+        "files_read": 4
+      },
+      "blockers": [],
+      "side_effects": [],
+      "external_side_effects": [
+        {
+          "kind": "none",
+          "ref": null,
+          "summary": "No external side effects."
+        }
+      ],
+      "next_stage": "执行派发"
+    },
+    "stage7_output": {
+      "run_id": "gitea-testowner-testrepo-5-20260511143000",
+      "stage_attempt_id": "gitea-testowner-testrepo-5-20260511143000-s7-a1",
+      "stage": 7,
+      "stage_name": "执行交接",
+      "status": "blocked",
+      "generated_at": "2026-05-11T14:40:00Z",
+      "attempt": 1,
+      "policy_versions": {
+        "lifecycle_doc": "docs/任务生命周期.md",
+        "stage_guide": "docs/阶段执行指南.md",
+        "architecture_doc": "docs/架构设计.md",
+        "skill": null
+      },
+      "inputs": [],
+      "evidence_refs": [],
+      "outputs": {
+        "handoff": {
+          "run_id": "gitea-testowner-testrepo-5-20260511143000",
+          "agent_id": "agent-abc123",
+          "branch": "feat/issue-5-custom-name-20260511143600",
+          "contract_id": "testowner-testrepo-5-contract-20260511143500",
+          "status": "blocked",
+          "modification_summary": "",
+          "modified_files": [],
+          "verification_results": [],
+          "unverified_content": [],
+          "risks": []
+        }
+      },
+      "decisions": [],
+      "failure": null,
+      "metrics": {
+        "duration_seconds": 0.05,
+        "commands_run": 0,
+        "files_read": 2
+      },
+      "blockers": [
+        {
+          "blocker_type": "worker_branch_not_found",
+          "description": "Worker 报告分支不存在，无法验收"
+        }
+      ],
+      "side_effects": [],
+      "external_side_effects": [
+        {
+          "kind": "none",
+          "ref": null,
+          "summary": "No external side effects."
+        }
+      ],
+      "next_stage": "阶段验收"
+    },
+    "stage8_output": {
+      "run_id": "gitea-testowner-testrepo-5-20260511143000",
+      "stage_attempt_id": "gitea-testowner-testrepo-5-20260511143000-s8-a1",
+      "stage": 8,
+      "stage_name": "阶段验收",
+      "status": "blocked",
+      "generated_at": "2026-05-11T14:45:00Z",
+      "attempt": 1,
+      "policy_versions": {
+        "lifecycle_doc": "docs/任务生命周期.md",
+        "stage_guide": "docs/阶段执行指南.md",
+        "architecture_doc": "docs/架构设计.md",
+        "skill": "skills/evaluation.md"
+      },
+      "inputs": [],
+      "evidence_refs": [],
+      "outputs": {
+        "validation": {
+          "owner": "testowner",
+          "repo": "testrepo",
+          "issue_number": 5,
+          "contract_id": "testowner-testrepo-5-contract-20260511143500",
+          "branch": "feat/issue-5-custom-name-20260511143600",
+          "branch_exists": false,
+          "file_scope_results": [],
+          "forbidden_scope_touched": null,
+          "verification_results": [],
+          "acceptance_results": [],
+          "unrelated_changes_found": null,
+          "deleted_existing_behavior": null,
+          "risk_disclosure_present": null,
+          "conclusion": "blocked",
+          "conclusion_reason": "branch_does_not_exist",
+          "recommended_next_stage": "执行派发"
+        }
+      },
+      "decisions": [],
+      "failure": null,
+      "metrics": {
+        "duration_seconds": 0.03,
+        "commands_run": 0,
+        "files_read": 2
+      },
+      "blockers": [
+        {
+          "blocker_type": "worker_branch_not_found",
+          "description": "分支不存在，无法进行验收"
+        }
+      ],
+      "side_effects": [],
+      "external_side_effects": [
+        {
+          "kind": "none",
+          "ref": null,
+          "summary": "No external side effects."
+        }
+      ],
+      "next_stage": "后续任务或关闭"
+    }
+  },
+  "expected_output": {
+    "status": "blocked",
+    "stage": 9,
+    "stage_name": "后续任务或关闭",
+    "outputs": {
+      "final_decision": {
+        "owner": "testowner",
+        "repo": "testrepo",
+        "issue_number": 5,
+        "contract_id": "testowner-testrepo-5-contract-20260511143500",
+        "decision": "needs_human",
+        "decision_reason": "validation_conclusion_blocked",
+        "close_allowed": false,
+        "issue_comment": {
+          "required": false,
+          "body_summary": null
+        },
+        "followup_task": {
+          "required": false,
+          "goal": null,
+          "allowed_files": [],
+          "forbidden_scope": [],
+          "validation_points": []
+        },
+        "retry": {
+          "required": false,
+          "attempt_number": 1,
+          "max_attempts": 3,
+          "reason": null
+        },
+        "human_request": {
+          "required": true,
+          "questions": []
+        }
+      },
+      "state_transition": {
+        "from": "claimed",
+        "to": "claimed",
+        "allowed": false
+      }
+    },
+    "blockers": [
+      {
+        "blocker_type": "stage8_blocked",
+        "description": "Stage 8 validation is blocked, cannot make final decision"
+      }
+    ]
+  },
+  "validation_notes": {
+    "stage9_blocked_scenario": "阶段八验收blocked（分支不存在），阶段九无法做决策，标记needs_human",
+    "validation_checks": [
+      "final_decision.decision == needs_human",
+      "final_decision.close_allowed == false",
+      "status == blocked",
+      "blockers is not empty"
+    ]
+  }
+}

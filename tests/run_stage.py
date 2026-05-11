@@ -59,8 +59,8 @@ def run_regression(stage: str, live: bool = False) -> int:
         stage
     ]
 
-    # Note: --live flag would be passed here when live mode is implemented
-    # For now, live mode is a no-op that still runs fixture mode
+    if live:
+        cmd.append("--live")
 
     print(f"Running: {' '.join(cmd)}")
     result = subprocess.run(cmd)
@@ -87,19 +87,19 @@ def main():
     stage = args[0]
 
     # Validate stage argument
-    if stage != "all":
+    valid_special = ["stage2-blocked-only", "stage6-blocked-only", "stage8-blocked-only", "stage9-blocked-only", "stage9-fail-followup"]
+    if stage != "all" and stage not in valid_special:
         try:
             stage_num = int(stage)
             if stage_num < 1 or stage_num > 9:
-                print(f"Error: stage must be 1-9 or 'all', got {stage_num}")
+                print(f"Error: stage must be 1-9, 'all', or {valid_special}, got {stage_num}")
                 sys.exit(1)
         except ValueError:
-            print(f"Error: invalid stage '{stage}' - must be 1-9 or 'all'")
+            print(f"Error: invalid stage '{stage}' - must be 1-9, 'all', or {valid_special}")
             sys.exit(1)
 
     if live:
-        print("WARNING: --live mode not fully implemented yet.")
-        print("Running in fixture mode instead.")
+        print("NOTE: --live flag is now passed to runner, but live execution (real Gitea API) is not yet implemented.")
 
     exit_code = run_regression(stage, live=live)
 

@@ -1,0 +1,185 @@
+{
+  "description": "阶段6回归测试固定输入 - blocked场景：已有活跃执行任务",
+  "fixture_version": "1.0.0",
+  "inputs": {
+    "stage5_output": {
+      "run_id": "gitea-testowner-testrepo-5-20260511143000",
+      "stage_attempt_id": "gitea-testowner-testrepo-5-20260511143000-s5-a1",
+      "stage": 5,
+      "stage_name": "任务合约生成",
+      "status": "pass",
+      "generated_at": "2026-05-11T14:35:00Z",
+      "attempt": 1,
+      "policy_versions": {
+        "lifecycle_doc": "docs/任务生命周期.md",
+        "stage_guide": "docs/阶段执行指南.md",
+        "architecture_doc": "docs/架构设计.md",
+        "skill": "skills/task-rewrite.md"
+      },
+      "inputs": [
+        {
+          "name": "classification_structured_output",
+          "source": "fixture.stage3_output",
+          "readonly": true
+        },
+        {
+          "name": "issue",
+          "source": "fixture.issue",
+          "readonly": true
+        },
+        {
+          "name": "repo_context",
+          "source": "fixture.repo_context",
+          "readonly": true
+        },
+        {
+          "name": "code_facts",
+          "source": "fixture.code_facts",
+          "readonly": true
+        }
+      ],
+      "evidence_refs": [
+        {
+          "ref": "input-stage3",
+          "kind": "structured_output",
+          "source": "fixture.stage3_output",
+          "readonly": true,
+          "summary": "Stage 3 classification output: small_task"
+        }
+      ],
+      "outputs": {
+        "contract_id": "testowner-testrepo-5-contract-20260511143500",
+        "frozen": true,
+        "frozen_at": "2026-05-11T14:35:00Z",
+        "issue": {
+          "owner": "testowner",
+          "repo": "testrepo",
+          "issue_number": 5,
+          "title": "希望左侧列表里面能够新增加一个自定义名称"
+        },
+        "task_goal": "在 testrepo 的左侧列表组件(Sidebar.tsx/SidebarItem.tsx)中增加自定义名称功能",
+        "context_used": [
+          "AGENTS.md",
+          "CONTEXT-MAP.md",
+          ".harness/commands.md",
+          ".harness/working-boundaries.md"
+        ],
+        "code_facts": [
+          "左侧列表组件位于 src/components/Sidebar.tsx",
+          "列表项使用 name 字段显示",
+          "没有找到现有的别名/自定义名称功能"
+        ],
+        "assumptions": [
+          "用户只需要设置显示名称，不修改底层数据模型"
+        ],
+        "missing_information": [],
+        "allowed_files": [
+          "src/components/Sidebar.tsx",
+          "src/components/SidebarItem.tsx"
+        ],
+        "forbidden_scope": [
+          "do_not_modify_api_contracts",
+          "do_not_rewrite_sidebar_component_logic"
+        ],
+        "concrete_tasks": [
+          "在 SidebarItem 组件中添加自定义名称输入入口"
+        ],
+        "acceptance_criteria": [
+          "列表项有设置自定义名称入口"
+        ],
+        "verification_commands": [
+          {
+            "command": "npm run build",
+            "required": true,
+            "timeout_seconds": 300
+          }
+        ],
+        "worker_required_output": [
+          "修改摘要",
+          "修改文件列表"
+        ],
+        "tasks_markdown_path": "contracts/testowner-testrepo-5-contract-20260511143500.md"
+      },
+      "decisions": [
+        {
+          "decision": "generate_task_contract",
+          "reason": "scope_is_small_and_verifiable_single_component",
+          "evidence_refs": ["input-stage3"],
+          "evidence_summary": ["Issue #5 classified as small_task"]
+        }
+      ],
+      "failure": null,
+      "metrics": {
+        "duration_seconds": 0.03,
+        "commands_run": 0,
+        "files_read": 4
+      },
+      "blockers": [],
+      "side_effects": [],
+      "external_side_effects": [
+        {
+          "kind": "none",
+          "ref": null,
+          "summary": "No external side effects."
+        }
+      ],
+      "next_stage": "执行派发"
+    },
+    "issue": {
+      "owner": "testowner",
+      "repo": "testrepo",
+      "issue_number": 5,
+      "title": "希望左侧列表里面能够新增加一个自定义名称",
+      "body": "## 问题描述\n用户希望在左侧的列表里面能够新增加一个自定义名称功能。",
+      "state": "open"
+    },
+    "repo_context": {
+      "owner": "testowner",
+      "repo": "testrepo",
+      "has_harness": true,
+      "has_source_code": true,
+      "work_dir": "/Users/testuser/Projects/testrepo",
+      "harness_files": [
+        "AGENTS.md",
+        "CONTEXT-MAP.md",
+        ".harness/commands.md",
+        ".harness/working-boundaries.md"
+      ],
+      "source_files": [
+        "src/components/Sidebar.tsx",
+        "src/components/SidebarItem.tsx"
+      ]
+    },
+    "state": {
+      "processed": {},
+      "claimed": {
+        "1": {"repo": "testrepo", "branch": "feat/issue-1-active", "agent_id": "agent-previous"}
+      },
+      "last_run": "2026-05-11T14:00:00Z"
+    },
+    "active_branches": {
+      "testrepo": ["main", "feat/issue-1-active"]
+    }
+  },
+  "expected_output": {
+    "status": "failed",
+    "stage": 6,
+    "stage_name": "执行派发",
+    "outputs": {
+      "active_execution_count": 1,
+      "state_recorded": false,
+      "tasks_markdown_transmitted": false
+    },
+    "blockers": [
+      {
+        "blocker_type": "active_execution_exists",
+        "description": "Cannot dispatch: 1 active execution(s) already running"
+      }
+    ]
+  },
+  "validation_notes": {
+    "stage6_blocked_scenario": "Issue #5 blocked because issue #1 is already running on testrepo",
+    "expected_failure": "dispatch_prevented_by_active_execution",
+    "blocked_reason": "testrepo already has 1 active execution (issue #1)"
+  }
+}

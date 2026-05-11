@@ -1,0 +1,248 @@
+{
+  "description": "阶段6回归测试固定输入 - 执行派发场景（来自阶段五的small_task任务合约）",
+  "fixture_version": "1.0.0",
+  "inputs": {
+    "stage5_output": {
+      "run_id": "gitea-testowner-testrepo-5-20260511143000",
+      "stage_attempt_id": "gitea-testowner-testrepo-5-20260511143000-s5-a1",
+      "stage": 5,
+      "stage_name": "任务合约生成",
+      "status": "pass",
+      "generated_at": "2026-05-11T14:35:00Z",
+      "attempt": 1,
+      "policy_versions": {
+        "lifecycle_doc": "docs/任务生命周期.md",
+        "stage_guide": "docs/阶段执行指南.md",
+        "architecture_doc": "docs/架构设计.md",
+        "skill": "skills/task-rewrite.md"
+      },
+      "inputs": [
+        {
+          "name": "classification_structured_output",
+          "source": "fixture.stage3_output",
+          "readonly": true
+        },
+        {
+          "name": "issue",
+          "source": "fixture.issue",
+          "readonly": true
+        },
+        {
+          "name": "repo_context",
+          "source": "fixture.repo_context",
+          "readonly": true
+        },
+        {
+          "name": "code_facts",
+          "source": "fixture.code_facts",
+          "readonly": true
+        }
+      ],
+      "evidence_refs": [
+        {
+          "ref": "input-stage3",
+          "kind": "structured_output",
+          "source": "fixture.stage3_output",
+          "readonly": true,
+          "summary": "Stage 3 classification output: small_task"
+        },
+        {
+          "ref": "input-issue",
+          "kind": "structured_output",
+          "source": "fixture.issue",
+          "readonly": true,
+          "summary": "Issue #5: 希望左侧列表里面能够新增加一个自定义名称"
+        },
+        {
+          "ref": "input-code-facts",
+          "kind": "structured_output",
+          "source": "fixture.code_facts",
+          "readonly": true,
+          "summary": "Code facts: Sidebar.tsx location, name field usage"
+        }
+      ],
+      "outputs": {
+        "contract_id": "testowner-testrepo-5-contract-20260511143500",
+        "frozen": true,
+        "frozen_at": "2026-05-11T14:35:00Z",
+        "issue": {
+          "owner": "testowner",
+          "repo": "testrepo",
+          "issue_number": 5,
+          "title": "希望左侧列表里面能够新增加一个自定义名称"
+        },
+        "task_goal": "在 testrepo 的左侧列表组件(Sidebar.tsx/SidebarItem.tsx)中增加自定义名称功能",
+        "context_used": [
+          "AGENTS.md",
+          "CONTEXT-MAP.md",
+          ".harness/commands.md",
+          ".harness/working-boundaries.md"
+        ],
+        "code_facts": [
+          "左侧列表组件位于 src/components/Sidebar.tsx",
+          "列表项使用 name 字段显示",
+          "没有找到现有的别名/自定义名称功能",
+          "SidebarItem 组件接受 id, name, icon 等 props"
+        ],
+        "assumptions": [
+          "用户只需要设置显示名称，不修改底层数据模型",
+          "自定义名称存储在组件本地状态，不涉及持久化",
+          "只需要修改 Sidebar.tsx 和 SidebarItem.tsx"
+        ],
+        "missing_information": [],
+        "allowed_files": [
+          "src/components/Sidebar.tsx",
+          "src/components/SidebarItem.tsx"
+        ],
+        "forbidden_scope": [
+          "do_not_modify_api_contracts",
+          "do_not_rewrite_sidebar_component_logic",
+          "do_not_delete_existing_name_field"
+        ],
+        "concrete_tasks": [
+          "在 SidebarItem 组件中添加自定义名称输入入口",
+          "使用 state 管理自定义名称",
+          "在列表渲染时优先显示自定义名称",
+          "确保默认名称仍然作为 fallback 显示"
+        ],
+        "acceptance_criteria": [
+          "列表项有设置自定义名称入口",
+          "设置后显示自定义名称",
+          "不影响原有默认名称的存储",
+          "验证命令通过"
+        ],
+        "verification_commands": [
+          {
+            "command": "npm run build",
+            "required": true,
+            "timeout_seconds": 300
+          },
+          {
+            "command": "npm test -- --testPathPattern=Sidebar",
+            "required": true,
+            "timeout_seconds": 120
+          }
+        ],
+        "worker_required_output": [
+          "修改摘要",
+          "修改文件列表",
+          "验证命令结果",
+          "未验证内容",
+          "风险说明"
+        ],
+        "tasks_markdown_path": "contracts/testowner-testrepo-5-contract-20260511143500.md"
+      },
+      "decisions": [
+        {
+          "decision": "generate_task_contract",
+          "reason": "scope_is_small_and_verifiable_single_component",
+          "evidence_refs": ["input-stage3", "input-issue", "input-code-facts"],
+          "evidence_summary": [
+            "Issue #5 classified as small_task by stage 3, contract generated with clear allowed_files and forbidden_scope"
+          ]
+        }
+      ],
+      "failure": null,
+      "metrics": {
+        "duration_seconds": 0.03,
+        "commands_run": 0,
+        "files_read": 4
+      },
+      "blockers": [],
+      "side_effects": [],
+      "external_side_effects": [
+        {
+          "kind": "none",
+          "ref": null,
+          "summary": "No external side effects."
+        }
+      ],
+      "next_stage": "执行派发"
+    },
+    "issue": {
+      "owner": "testowner",
+      "repo": "testrepo",
+      "issue_number": 5,
+      "title": "希望左侧列表里面能够新增加一个自定义名称",
+      "body": "## 问题描述\n用户希望在左侧的列表里面能够新增加一个自定义名称功能。\n\n## 期望行为\n1. 每个列表项可以设置一个自定义名称\n2. 自定义名称会覆盖默认名称显示\n3. 设置后会在界面上显示自定义名称\n\n## 验收标准\n- [ ] 列表项有设置自定义名称入口\n- [ ] 设置后显示自定义名称\n- [ ] 不影响原有默认名称的存储",
+      "state": "open"
+    },
+    "repo_context": {
+      "owner": "testowner",
+      "repo": "testrepo",
+      "has_harness": true,
+      "has_source_code": true,
+      "work_dir": "/Users/testuser/Projects/testrepo",
+      "harness_files": [
+        "AGENTS.md",
+        "CONTEXT-MAP.md",
+        ".harness/commands.md",
+        ".harness/working-boundaries.md"
+      ],
+      "source_files": [
+        "src/components/Sidebar.tsx",
+        "src/components/SidebarItem.tsx",
+        "src/types/index.ts"
+      ]
+    },
+    "state": {
+      "processed": {},
+      "claimed": {},
+      "last_run": "2026-05-11T14:00:00Z"
+    },
+    "active_branches": {}
+  },
+  "expected_output": {
+    "status": "pass",
+    "stage": 6,
+    "stage_name": "执行派发",
+    "outputs": {
+      "dispatch": {
+        "owner": "testowner",
+        "repo": "testrepo",
+        "issue_number": 5,
+        "contract_id": "testowner-testrepo-5-contract-20260511143500",
+        "branch_pattern": "feat/issue-5-",
+        "agent_id_pattern": "agent-",
+        "provider": "opencode",
+        "model": "minimax-coding-plan/MiniMax-M2",
+        "cwd_pattern": "/Users/testuser/Projects/testrepo"
+      },
+      "active_execution_count": 1,
+      "state_recorded": true,
+      "tasks_markdown_transmitted": true
+    }
+  },
+  "validation_notes": {
+    "stage6_scenario": "Issue #5 with frozen task contract from stage 5, dispatching to OpenCode agent",
+    "expected_dispatch_fields": [
+      "owner",
+      "repo",
+      "issue_number",
+      "contract_id",
+      "branch",
+      "agent_id",
+      "provider",
+      "model",
+      "cwd",
+      "dispatched_at"
+    ],
+    "dispatch_checks": [
+      "dispatch.owner == testowner",
+      "dispatch.repo == testrepo",
+      "dispatch.issue_number == 5",
+      "dispatch.contract_id matches stage5 contract_id",
+      "dispatch.branch starts with feat/issue-5-",
+      "dispatch.agent_id is non-empty",
+      "dispatch.provider == opencode",
+      "active_execution_count == 1",
+      "state_recorded == true",
+      "tasks_markdown_transmitted == true"
+    ],
+    "external_side_effects_expected": [
+      {"kind": "dispatch", "non_null": true},
+      {"kind": "state_write", "non_null": true},
+      {"kind": "branch_create", "non_null": true}
+    ]
+  }
+}

@@ -1,0 +1,294 @@
+{
+  "description": "阶段7回归测试固定输入 - 执行交接场景（来自阶段六的派发结果）",
+  "fixture_version": "1.0.0",
+  "inputs": {
+    "stage6_output": {
+      "run_id": "gitea-testowner-testrepo-5-20260511143000",
+      "stage_attempt_id": "gitea-testowner-testrepo-5-20260511143000-s6-a1",
+      "stage": 6,
+      "stage_name": "执行派发",
+      "status": "pass",
+      "generated_at": "2026-05-11T14:36:00Z",
+      "attempt": 1,
+      "policy_versions": {
+        "lifecycle_doc": "docs/任务生命周期.md",
+        "stage_guide": "docs/阶段执行指南.md",
+        "architecture_doc": "docs/架构设计.md",
+        "skill": null
+      },
+      "inputs": [
+        {
+          "name": "stage5_output",
+          "source": "fixture.stage5_output",
+          "readonly": true
+        },
+        {
+          "name": "issue",
+          "source": "fixture.issue",
+          "readonly": true
+        },
+        {
+          "name": "repo_context",
+          "source": "fixture.repo_context",
+          "readonly": true
+        },
+        {
+          "name": "state",
+          "source": "fixture.state",
+          "readonly": true
+        }
+      ],
+      "evidence_refs": [
+        {
+          "ref": "input-stage5",
+          "kind": "structured_output",
+          "source": "fixture.stage5_output",
+          "readonly": true,
+          "summary": "Stage 5 task contract with contract_id: testowner-testrepo-5-contract-20260511143500"
+        }
+      ],
+      "outputs": {
+        "dispatch": {
+          "owner": "testowner",
+          "repo": "testrepo",
+          "issue_number": 5,
+          "contract_id": "testowner-testrepo-5-contract-20260511143500",
+          "branch": "feat/issue-5-custom-name-20260511143600",
+          "agent_id": "agent-abc123",
+          "provider": "opencode",
+          "model": "minimax-coding-plan/MiniMax-M2",
+          "cwd": "/Users/testuser/Projects/testrepo",
+          "dispatched_at": "2026-05-11T14:36:00Z"
+        },
+        "active_execution_count": 1,
+        "state_recorded": true,
+        "tasks_markdown_transmitted": true
+      },
+      "decisions": [
+        {
+          "decision": "dispatch_to_opencode",
+          "reason": "task_contract_frozen_and_valid",
+          "evidence_refs": ["input-stage5"],
+          "evidence_summary": [
+            "Stage 5 output status is pass, task contract is frozen"
+          ]
+        }
+      ],
+      "failure": null,
+      "metrics": {
+        "duration_seconds": 0.05,
+        "commands_run": 0,
+        "files_read": 2
+      },
+      "blockers": [],
+      "side_effects": [],
+      "external_side_effects": [
+        {
+          "kind": "dispatch",
+          "ref": "dispatch-001",
+          "summary": "Dispatched OpenCode agent agent-abc123 on branch feat/issue-5-custom-name-20260511143600"
+        },
+        {
+          "kind": "state_write",
+          "ref": "state-write-001",
+          "summary": "Updated state: claimed issue #5 to agent-abc123"
+        },
+        {
+          "kind": "branch_create",
+          "ref": "branch-create-001",
+          "summary": "Created branch feat/issue-5-custom-name-20260511143600"
+        }
+      ],
+      "next_stage": "执行交接"
+    },
+    "stage5_output": {
+      "outputs": {
+        "contract_id": "testowner-testrepo-5-contract-20260511143500",
+        "task_goal": "在 testrepo 的左侧列表组件(Sidebar.tsx/SidebarItem.tsx)中增加自定义名称功能",
+        "allowed_files": [
+          "src/components/Sidebar.tsx",
+          "src/components/SidebarItem.tsx"
+        ],
+        "forbidden_scope": [
+          "do_not_modify_api_contracts",
+          "do_not_rewrite_sidebar_component_logic",
+          "do_not_delete_existing_name_field"
+        ],
+        "concrete_tasks": [
+          "在 SidebarItem 组件中添加自定义名称输入入口",
+          "使用 state 管理自定义名称",
+          "在列表渲染时优先显示自定义名称",
+          "确保默认名称仍然作为 fallback 显示"
+        ],
+        "acceptance_criteria": [
+          "列表项有设置自定义名称入口",
+          "设置后显示自定义名称",
+          "不影响原有默认名称的存储",
+          "验证命令通过"
+        ],
+        "verification_commands": [
+          {
+            "command": "npm run build",
+            "required": true,
+            "timeout_seconds": 300
+          },
+          {
+            "command": "npm test -- --testPathPattern=Sidebar",
+            "required": true,
+            "timeout_seconds": 120
+          }
+        ],
+        "worker_required_output": [
+          "修改摘要",
+          "修改文件列表",
+          "验证命令结果",
+          "未验证内容",
+          "风险说明"
+        ]
+      }
+    },
+    "issue": {
+      "owner": "testowner",
+      "repo": "testrepo",
+      "issue_number": 5,
+      "title": "希望左侧列表里面能够新增加一个自定义名称",
+      "body": "## 问题描述\n用户希望在左侧的列表里面能够新增加一个自定义名称功能。\n\n## 期望行为\n1. 每个列表项可以设置一个自定义名称\n2. 自定义名称会覆盖默认名称显示\n3. 设置后会在界面上显示自定义名称\n\n## 验收标准\n- [ ] 列表项有设置自定义名称入口\n- [ ] 设置后显示自定义名称\n- [ ] 不影响原有默认名称的存储",
+      "state": "open"
+    },
+    "repo_context": {
+      "owner": "testowner",
+      "repo": "testrepo",
+      "has_harness": true,
+      "has_source_code": true,
+      "work_dir": "/Users/testuser/Projects/testrepo",
+      "harness_files": [
+        "AGENTS.md",
+        "CONTEXT-MAP.md",
+        ".harness/commands.md",
+        ".harness/working-boundaries.md"
+      ],
+      "source_files": [
+        "src/components/Sidebar.tsx",
+        "src/components/SidebarItem.tsx",
+        "src/types/index.ts"
+      ]
+    },
+    "worker_output": {
+      "run_id": "gitea-testowner-testrepo-5-20260511143000",
+      "agent_id": "agent-abc123",
+      "branch": "feat/issue-5-custom-name-20260511143600",
+      "contract_id": "testowner-testrepo-5-contract-20260511143500",
+      "status": "completed",
+      "completed_at": "2026-05-11T14:40:00Z",
+      "modification_summary": "在 SidebarItem 组件中添加了自定义名称功能。使用 useState 管理自定义名称状态，在列表渲染时优先显示自定义名称，默认名称作为 fallback。",
+      "modified_files": [
+        {
+          "file": "src/components/SidebarItem.tsx",
+          "change_type": "added",
+          "description": "新增自定义名称 state 和显示逻辑"
+        }
+      ],
+      "verification_results": [
+        {
+          "command": "npm run build",
+          "status": "passed",
+          "exit_code": 0,
+          "output": "Build successful",
+          "duration_seconds": 45
+        },
+        {
+          "command": "npm test -- --testPathPattern=Sidebar",
+          "status": "passed",
+          "exit_code": 0,
+          "output": "Tests passed",
+          "duration_seconds": 30
+        }
+      ],
+      "unverified_items": [
+        {
+          "item": "持久化场景",
+          "reason": "仅测试了组件内 state"
+        },
+        {
+          "item": "多语言/国际化场景",
+          "reason": "未验证"
+        }
+      ],
+      "risks": [
+        {
+          "risk": "自定义名称只在组件内有效，刷新页面后会丢失",
+          "severity": "low",
+          "mitigation": "如需持久化，可考虑 localStorage 或后端存储"
+        }
+      ],
+      "files_created": [],
+      "files_deleted": []
+    }
+  },
+  "expected_output": {
+    "status": "pass",
+    "stage": 7,
+    "stage_name": "执行交接",
+    "outputs": {
+      "handoff": {
+        "run_id": "gitea-testowner-testrepo-5-20260511143000",
+        "agent_id": "agent-abc123",
+        "branch": "feat/issue-5-custom-name-20260511143600",
+        "contract_id": "testowner-testrepo-5-contract-20260511143500",
+        "status": "completed",
+        "modification_summary": "在 SidebarItem 组件中添加了自定义名称功能。使用 useState 管理自定义名称状态，在列表渲染时优先显示自定义名称，默认名称作为 fallback。",
+        "modified_files": [
+          {
+            "file": "src/components/SidebarItem.tsx",
+            "change_type": "added"
+          }
+        ],
+        "verification_results": [
+          {
+            "command": "npm run build",
+            "status": "passed",
+            "exit_code": 0,
+            "passed": true
+          },
+          {
+            "command": "npm test -- --testPathPattern=Sidebar",
+            "status": "passed",
+            "exit_code": 0,
+            "passed": true
+          }
+        ],
+        "unverified_items": [
+          {
+            "item": "持久化场景",
+            "reason": "仅测试了组件内 state"
+          },
+          {
+            "item": "多语言/国际化场景",
+            "reason": "未验证"
+          }
+        ],
+        "risks": [
+          {
+            "risk": "自定义名称只在组件内有效，刷新页面后会丢失",
+            "severity": "low"
+          }
+        ]
+      }
+    }
+  },
+  "validation_notes": {
+    "stage7_scenario": "Worker completed task, output must include modification_summary, modified_files, verification_results, unverified_items, and risks",
+    "handoff_checks": [
+      "handoff.run_id matches stage6 run_id",
+      "handoff.agent_id is non-empty",
+      "handoff.branch is non-empty",
+      "handoff.status == completed",
+      "modification_summary is non-empty",
+      "modified_files is non-empty array",
+      "modified_files only contains allowed files from stage5",
+      "verification_results is array with passed commands",
+      "unverified_content is array (can be empty)",
+      "risks is array with severity field"
+    ]
+  }
+}

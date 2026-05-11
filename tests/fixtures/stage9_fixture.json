@@ -1,0 +1,316 @@
+{
+  "description": "阶段9回归测试固定输入 - pass场景：阶段八验收通过，阶段九关闭工单",
+  "fixture_version": "1.0.0",
+  "inputs": {
+    "stage5_output": {
+      "run_id": "gitea-testowner-testrepo-5-20260511143000",
+      "stage_attempt_id": "gitea-testowner-testrepo-5-20260511143000-s5-a1",
+      "stage": 5,
+      "stage_name": "任务合约生成",
+      "status": "pass",
+      "generated_at": "2026-05-11T14:35:00Z",
+      "attempt": 1,
+      "policy_versions": {
+        "lifecycle_doc": "docs/任务生命周期.md",
+        "stage_guide": "docs/阶段执行指南.md",
+        "architecture_doc": "docs/架构设计.md",
+        "skill": "skills/task-rewrite.md"
+      },
+      "inputs": [],
+      "evidence_refs": [],
+      "outputs": {
+        "contract_id": "testowner-testrepo-5-contract-20260511143500",
+        "frozen": true,
+        "frozen_at": "2026-05-11T14:35:00Z",
+        "issue": {
+          "owner": "testowner",
+          "repo": "testrepo",
+          "issue_number": 5,
+          "title": "希望左侧列表里面能够新增加一个自定义名称"
+        },
+        "task_goal": "在 testrepo 的左侧列表组件(Sidebar.tsx/SidebarItem.tsx)中增加自定义名称功能",
+        "context_used": [],
+        "code_facts": [],
+        "assumptions": [],
+        "missing_information": [],
+        "allowed_files": [
+          "src/components/Sidebar.tsx",
+          "src/components/SidebarItem.tsx"
+        ],
+        "forbidden_scope": [
+          "do_not_modify_api_contracts"
+        ],
+        "concrete_tasks": [
+          "在 SidebarItem 组件中添加自定义名称输入入口"
+        ],
+        "acceptance_criteria": [
+          "列表项有设置自定义名称入口",
+          "设置后显示自定义名称",
+          "不影响原有默认名称的存储",
+          "验证命令通过"
+        ],
+        "verification_commands": [
+          {
+            "command": "npm run build",
+            "required": true,
+            "timeout_seconds": 300
+          },
+          {
+            "command": "npm test -- --testPathPattern=Sidebar",
+            "required": true,
+            "timeout_seconds": 120
+          }
+        ],
+        "worker_required_output": [
+          "修改摘要",
+          "修改文件列表",
+          "验证命令结果",
+          "未验证内容",
+          "风险说明"
+        ],
+        "tasks_markdown_path": "contracts/testowner-testrepo-5-contract-20260511143500.md"
+      },
+      "decisions": [],
+      "failure": null,
+      "metrics": {
+        "duration_seconds": 0.03,
+        "commands_run": 0,
+        "files_read": 4
+      },
+      "blockers": [],
+      "side_effects": [],
+      "external_side_effects": [
+        {
+          "kind": "none",
+          "ref": null,
+          "summary": "No external side effects."
+        }
+      ],
+      "next_stage": "执行派发"
+    },
+    "stage7_output": {
+      "run_id": "gitea-testowner-testrepo-5-20260511143000",
+      "stage_attempt_id": "gitea-testowner-testrepo-5-20260511143000-s7-a1",
+      "stage": 7,
+      "stage_name": "执行交接",
+      "status": "pass",
+      "generated_at": "2026-05-11T14:40:00Z",
+      "attempt": 1,
+      "policy_versions": {
+        "lifecycle_doc": "docs/任务生命周期.md",
+        "stage_guide": "docs/阶段执行指南.md",
+        "architecture_doc": "docs/架构设计.md",
+        "skill": null
+      },
+      "inputs": [],
+      "evidence_refs": [],
+      "outputs": {
+        "handoff": {
+          "run_id": "gitea-testowner-testrepo-5-20260511143000",
+          "agent_id": "agent-abc123",
+          "branch": "feat/issue-5-custom-name-20260511143600",
+          "contract_id": "testowner-testrepo-5-contract-20260511143500",
+          "status": "completed",
+          "modification_summary": "在 SidebarItem 组件中添加了自定义名称功能。",
+          "modified_files": [
+            {
+              "file": "src/components/SidebarItem.tsx",
+              "change_type": "modified"
+            }
+          ],
+          "verification_results": [
+            {
+              "command": "npm run build",
+              "exit_code": 0,
+              "passed": true,
+              "output_summary": "Build successful"
+            },
+            {
+              "command": "npm test -- --testPathPattern=Sidebar",
+              "exit_code": 0,
+              "passed": true,
+              "output_summary": "2 tests passed"
+            }
+          ],
+          "unverified_content": [],
+          "risks": []
+        }
+      },
+      "decisions": [],
+      "failure": null,
+      "metrics": {
+        "duration_seconds": 0.05,
+        "commands_run": 0,
+        "files_read": 2
+      },
+      "blockers": [],
+      "side_effects": [],
+      "external_side_effects": [
+        {
+          "kind": "none",
+          "ref": null,
+          "summary": "No external side effects."
+        }
+      ],
+      "next_stage": "阶段验收"
+    },
+    "stage8_output": {
+      "run_id": "gitea-testowner-testrepo-5-20260511143000",
+      "stage_attempt_id": "gitea-testowner-testrepo-5-20260511143000-s8-a1",
+      "stage": 8,
+      "stage_name": "阶段验收",
+      "status": "pass",
+      "generated_at": "2026-05-11T14:45:00Z",
+      "attempt": 1,
+      "policy_versions": {
+        "lifecycle_doc": "docs/任务生命周期.md",
+        "stage_guide": "docs/阶段执行指南.md",
+        "architecture_doc": "docs/架构设计.md",
+        "skill": "skills/evaluation.md"
+      },
+      "inputs": [],
+      "evidence_refs": [],
+      "outputs": {
+        "validation": {
+          "owner": "testowner",
+          "repo": "testrepo",
+          "issue_number": 5,
+          "contract_id": "testowner-testrepo-5-contract-20260511143500",
+          "branch": "feat/issue-5-custom-name-20260511143600",
+          "branch_exists": true,
+          "file_scope_results": [
+            {
+              "file": "src/components/SidebarItem.tsx",
+              "allowed": true,
+              "reason": "listed_in_allowed_files"
+            }
+          ],
+          "forbidden_scope_touched": false,
+          "verification_results": [
+            {
+              "command": "npm run build",
+              "status": "passed"
+            },
+            {
+              "command": "npm test -- --testPathPattern=Sidebar",
+              "status": "passed"
+            }
+          ],
+          "acceptance_results": [
+            {
+              "criterion": "列表项有设置自定义名称入口",
+              "satisfied": true
+            },
+            {
+              "criterion": "设置后显示自定义名称",
+              "satisfied": true
+            },
+            {
+              "criterion": "不影响原有默认名称的存储",
+              "satisfied": true
+            },
+            {
+              "criterion": "验证命令通过",
+              "satisfied": true
+            }
+          ],
+          "unrelated_changes_found": false,
+          "deleted_existing_behavior": false,
+          "risk_disclosure_present": true,
+          "conclusion": "pass",
+          "conclusion_reason": "all_acceptance_criteria_satisfied",
+          "recommended_next_stage": "后续任务或关闭"
+        }
+      },
+      "decisions": [],
+      "failure": null,
+      "metrics": {
+        "duration_seconds": 0.03,
+        "commands_run": 0,
+        "files_read": 2
+      },
+      "blockers": [],
+      "side_effects": [],
+      "external_side_effects": [
+        {
+          "kind": "none",
+          "ref": null,
+          "summary": "No external side effects."
+        }
+      ],
+      "next_stage": "后续任务或关闭"
+    }
+  },
+  "expected_output": {
+    "status": "pass",
+    "stage": 9,
+    "stage_name": "后续任务或关闭",
+    "outputs": {
+      "final_decision": {
+        "owner": "testowner",
+        "repo": "testrepo",
+        "issue_number": 5,
+        "contract_id": "testowner-testrepo-5-contract-20260511143500",
+        "decision": "close_issue",
+        "decision_reason": "validation_passed",
+        "close_allowed": true,
+        "issue_comment": {
+          "required": true,
+          "body_summary": "Task completed. Branch feat/issue-5-custom-name-20260511143600 passed all acceptance criteria."
+        },
+        "followup_task": {
+          "required": false,
+          "goal": null,
+          "allowed_files": [],
+          "forbidden_scope": [],
+          "validation_points": []
+        },
+        "retry": {
+          "required": false,
+          "attempt_number": 1,
+          "max_attempts": 3,
+          "reason": null
+        },
+        "human_request": {
+          "required": false,
+          "questions": []
+        }
+      },
+      "state_transition": {
+        "from": "claimed",
+        "to": "processed",
+        "allowed": true
+      }
+    },
+    "decisions": [
+      {
+        "decision": "close_issue",
+        "reason": "validation_conclusion_pass",
+        "evidence_refs": ["input-stage8"],
+        "evidence_summary": [
+          "stage8_conclusion=pass",
+          "decision=close_issue",
+          "close_allowed=True"
+        ]
+      }
+    ],
+    "external_side_effects": [
+      {
+        "kind": "gitea_close",
+        "ref": "close-001",
+        "summary": "Close testowner/testrepo#5 after validation passed."
+      }
+    ]
+  },
+  "validation_notes": {
+    "stage9_scenario": "阶段八验收通过，阶段九关闭工单",
+    "validation_checks": [
+      "final_decision.decision == close_issue",
+      "final_decision.close_allowed == true",
+      "state_transition.from == claimed",
+      "state_transition.to == processed",
+      "state_transition.allowed == true",
+      "external_side_effects contains gitea_close"
+    ]
+  }
+}
