@@ -2,10 +2,16 @@
 
 > 将 Gitea Issue 转化为可执行的 tasks.md，同时验证代码真实状态。
 
-## 触发条件
+## 对应阶段
 
-- Intake 决策为 `ready`
-- Issue 被 claim 之前（或同时）
+第五阶段：任务合约生成。
+
+触发条件：
+
+- 工单已通过“任务类型判断”
+- 小任务可以直接进入任务合约
+- 复杂任务必须先完成“范围确认”
+- Issue 被 claim 之前生成冻结的 tasks.md
 
 ## 输入
 
@@ -207,12 +213,16 @@ interface HtmlFile {
 
 ## 与 Poller 的接口
 
-Poller 的 `check_intake()` 函数目前把 intake + task-rewrite 合并实现了。
+当前 poller 仍是简化实现：发现 issue 后直接 dispatch，尚未真正调用任务合约生成阶段。
+
 升级路径：
-1. intake skill 单独调用 → 决策 `ready`
-2. task-rewrite skill 调用 → 生成 tasks.md
-3. tasks.md 写入 state.claimed[issue_num].tasks
-4. poller 读取 tasks_content dispatch 给 OpenCode
+1. 工单发现验证：只读发现 open issues，不派发
+2. 队列规划验证：把新发现 issue 放入队列视图
+3. 任务类型判断：判断小任务 / 复杂任务 / 需要确认范围
+4. 范围确认：复杂任务等待人工确认
+5. task-rewrite skill 调用 → 生成冻结 tasks.md
+6. tasks.md 写入 state.claimed[issue_num].tasks
+7. poller 读取 tasks_content dispatch 给 OpenCode
 
 ## Stop Conditions
 

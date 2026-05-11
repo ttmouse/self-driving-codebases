@@ -2,6 +2,12 @@
 
 > 验证 OpenCode 执行结果是否满足 acceptance criteria。
 
+## 对应阶段
+
+第八阶段：阶段验收。
+
+验收不是最后才做一次。当前第一版先聚焦 OpenCode 完成后的机械验收，后续再扩展到派发前验收、集成验收和关闭前验收。
+
 ## 触发条件
 
 - OpenCode agent 已完成（branch 创建 / PR 提交）
@@ -121,7 +127,7 @@ agent 的最终报告必须包含"风险说明"。
 
 ## 与 Poller 的接口
 
-Poller 目前没有 evaluation 逻辑。
+Poller 目前没有完整 evaluation 逻辑。
 升级路径：
 1. poller 检查 `state.claimed` 中各 issue 的 agent 状态
 2. 调用 `hermes chat --skill evaluation` 验证

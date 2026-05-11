@@ -12,8 +12,10 @@ Context 路由按任务类型分：
 | poller bug-fix | scripts/gitea_issue_poller.py + docs/架构设计.md |
 | skill 新增/修改 | skills/task-rewrite.md / evaluation.md |
 | 架构调整 | docs/架构设计.md + skills/ 对应文件 |
+| 任务生命周期调整 | docs/任务生命周期.md + docs/架构设计.md |
 | 新增项目接入 | docs/架构设计.md + 参考/cursor_self_driving_codebases.md |
-| 测试验证 | tests/WEB-share-issue-1-task-rewrite.md |
+| 测试验证 | tests/阶段一-工单发现验证.md / tests/WEB-share-issue-1-task-rewrite.md |
+| 工单发现验证 | docs/任务生命周期.md + scripts/gitea_issue_poller.py + state file（只读） |
 
 ## 特殊路由
 
@@ -32,6 +34,7 @@ Context 路由按任务类型分：
 
 - skills/{task-rewrite,evaluation}.md（对应 task type）
 - docs/架构设计.md（架构背景）
+- docs/任务生命周期.md（中文阶段定义）
 
 ## 冷上下文（按需）
 

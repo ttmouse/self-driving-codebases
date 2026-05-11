@@ -2,7 +2,11 @@
 
 ## Purpose
 
-Hermes 主控的多 Agent 自动化研发流水线。定时扫描所有 Gitea repos：
+Hermes 主控的多 Agent 自动化研发流水线。当前项目按“任务生命周期”推进，而不是简单的“Issue → Agent → Done”线性流程。
+
+对外沟通和项目文档优先使用中文阶段名；代码内部可以保留英文函数名、状态名和字段名。
+
+定时扫描所有 Gitea repos：
 1. 没有 .harness/ 的项目 → 自动 bootstrap 生成
 2. 有 .harness/ 但不完整 → 尝试重新生成 → 成功则继续，失败则跳过
 3. 有 .harness/ 且完整 → 正常处理 Issue
@@ -11,8 +15,9 @@ Hermes 主控的多 Agent 自动化研发流水线。定时扫描所有 Gitea re
 
 处理 Issue 前：
 1. 读 `CONTEXT-MAP.md` 确认 context 文件路径
-2. 读对应 skill（skills/intake.md / task-rewrite.md / evaluation.md）
-3. 读 docs/架构设计.md 理解全流程
+2. 读 `docs/任务生命周期.md` 理解当前九个验证关卡
+3. 读对应 skill（skills/task-rewrite.md / evaluation.md）
+4. 读 docs/架构设计.md 理解全流程
 
 ## Non-negotiable Rules
 

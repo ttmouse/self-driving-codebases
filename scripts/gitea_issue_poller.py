@@ -1141,6 +1141,12 @@ def process_issue(owner, repo, issue, state, project_ctx):
     if str(issue_num) in state["claimed"]:
         return  # 正在处理
 
+    # 同一 repo 同时只跑 1 个 issue（单线程模式）
+    for claim_info in state["claimed"].values():
+        if claim_info.get("repo") == repo:
+            print(f"[{repo}] Repo already has a running issue, skipping #{issue_num}")
+            return
+
     title = issue["title"]
     body = (issue["body"] or "").strip()
     print(f"[{repo}] Processing issue #{issue_num}: {title}")
