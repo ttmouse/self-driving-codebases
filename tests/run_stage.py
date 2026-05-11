@@ -11,10 +11,10 @@ Usage:
     # Regression test all stages
     python tests/run_stage.py all
 
-    # Live environment verification (connects to real Gitea/State)
+    # Live flag is accepted, but currently still runs fixture mode
     python tests/run_stage.py <stage> --live
 
-    # Live mode for all stages
+    # Accepted for compatibility; real Gitea/State execution is not implemented
     python tests/run_stage.py all --live
 
 Examples:
