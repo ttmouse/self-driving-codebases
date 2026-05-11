@@ -1068,140 +1068,13 @@ def delete_old_format_files(owner, repo, default_branch):
     return deleted
 
 
-# ── Intake 判断 ───────────────────────────────────────────
-def check_intake(owner, repo, issue, project_ctx):
-    """
-    判断 Issue 是否可以进入 ready。
-    返回 ("needs-info", questions) 或 ("ready", tasks_md_content, branch)
-    """
-    title = issue["title"].strip()
-    body = (issue["body"] or "").strip()
-    issue_num = issue["number"]
-
-    vague_patterns = ["重构一下", "优化一下", "看看", "处理下", "搞一下", "改改", "看下"]
-    is_vague = len(title) < 10 or any(p in title for p in vague_patterns)
-    has_body = len(body) > 20
-
-    if is_vague and not has_body:
-        questions = [
-            "具体是哪个文件/哪个功能？",
-            "期望改成什么样？",
-            "有什么验收标准？",
-        ]
-        return ("needs-info", questions)
-
-    # 生成 tasks.md 内容
-    s = slugify(title)
-    branch = f"feat/issue-{issue_num}-{s}"
-
-    # 构建 rules_block（从冷上下文的 docs/agents/ 加载）
-    rules_list = []
-    if project_ctx.get("global_rules"):
-        rules_list = [f"~/.hermes/harness/rules/{n}" for n in project_ctx["global_rules"]]
-    # 从冷上下文加载架构规则
-    arch_doc = project_ctx.get("cold", {}).get("docs/agents/architecture.md")
-    if arch_doc:
-        rules_list.append(f"{owner}/{repo}/docs/agents/architecture.md")
-    # 从温上下文加载 working-boundaries
-    wb_doc = project_ctx.get("warm", {}).get("working-boundaries.md")
-    if wb_doc:
-        rules_list.append(f"{owner}/{repo}/.harness/working-boundaries.md")
-
-    rules_block = "\n".join(f"- {r}" for r in rules_list) if rules_list else "- (未加载规则)"
-
-    # 构建 context_block（从热上下文）
-    hot = project_ctx.get("hot", {})
-    context_files = []
-    for fname, content in hot.items():
-        if content:
-            context_files.append(f"- {owner}/{repo}/{fname}")
-    context_block = "\n".join(context_files) if context_files else "- (无热上下文)"
-
-    tasks_content = f"""# Task: {title}
-
-## 1. Issue Source
-
-Issue: #{issue_num}
-Title: {title}
-
-## 2. Task Goal
-
-{body if body else "(无详细描述，请根据标题推断目标，保持最小改动)"}
-
-## 3. Context Used
-
-{context_block}
-
-## 4. Rules Loaded
-
-{rules_block}
-
-## 5. Facts
-
-（从项目 wiki 和代码中补齐）
-
-## 6. Assumptions
-
-- 假设本次只改局部，不扩大范围
-
-## 7. Missing / Need Human Confirmation
-
-（如果存在阻塞执行的信息，本任务不能进入 ready）
-
-## 8. Allowed Files
-
-（根据 Issue 内容推断，范围尽量小）
-
-## 9. Forbidden Scope
-
-- 不允许修改数据模型
-- 不允许修改 API 接口
-- 不允许修改认证/权限逻辑
-- 不允许重写整个模块
-- 不允许新增架构
-
-## 10. Concrete Tasks
-
-1. 阅读相关代码，了解现有结构
-2. 做最小必要改动
-3. 运行验证命令确认构建通过
-
-## 11. Acceptance Criteria
-
-- 构建通过
-- 只修改了任务范围内的文件
-- 未改变现有功能行为
-
-## 12. Verification Commands
-
-```bash
-{project_ctx['verification'][0]['command']}
-```
-
-## 13. Evaluator Checklist
-
-- [ ] 只修改 Allowed Files
-- [ ] 未触碰 Forbidden Scope
-- [ ] 满足 Acceptance Criteria
-- [ ] 构建通过
-- [ ] 没有无关功能
-- [ ] 没有删除现有功能
-- [ ] 有风险说明
-
-## 14. Required Output
-
-执行完成后必须输出：
-- 修改摘要
-- 修改文件列表
-- 验证命令结果
-- 未验证内容
-- 风险说明
-"""
-    return ("ready", tasks_content, branch)
+# ── Issue 处理（移除 intake 层）────────────────────────────────
+# 所有 issue 来自 owner 本人，不需要预过滤。
+# 直接 dispatch 到 OpenCode，由 task-rewrite Skill 处理。
 
 # ── 调度 OpenCode ─────────────────────────────────────────
-def dispatch_opencode(owner, repo, issue, tasks_content, branch, project_ctx):
-    """调用 Paseo 调度 OpenCode"""
+def dispatch_opencode(owner, repo, issue, branch, project_ctx):
+    """调用 Paseo 调度 OpenCode（task-rewrite 由 OpenCode 执行）"""
     issue_num = issue["number"]
     title = issue["title"]
     body = (issue["body"] or "").strip()
@@ -1228,13 +1101,13 @@ def dispatch_opencode(owner, repo, issue, tasks_content, branch, project_ctx):
 2. 阅读 .harness/commands.md 了解构建和验证命令
 3. 阅读 .harness/task-workflow.md 了解任务工作流
 4. 切新分支 `{branch}`
-5. 按 tasks.md 要求实现改动
-6. 运行验证命令 `{project_ctx['verification'][0]['command']}` 确认构建通过
-7. 编译通过后 push 分支到 origin
+5. 验证功能是否已实现（已实现则直接 close issue）
+6. 如需实现：做最小必要改动，运行验证命令 `{project_ctx['verification'][0]['command']}` 确认构建通过
+7. 完成后 push 分支到 origin，评论 Issue 告知完成
 8. **不要评论 Issue**，你没有 Gitea token
 
 **约束**：
-- 只修改 tasks.md 允许的文件
+- 最小 diff 原则
 - 不修改禁止范围
 - 完成后输出修改摘要和验证结果
 """
@@ -1259,7 +1132,7 @@ def dispatch_opencode(owner, repo, issue, tasks_content, branch, project_ctx):
 
 # ── 主逻辑 ───────────────────────────────────────────────
 def process_issue(owner, repo, issue, state, project_ctx):
-    """处理单个 Issue"""
+    """处理单个 Issue（移除 intake 层，直接 dispatch）"""
     issue_num = issue["number"]
     repo_state = state["processed"].get(repo, [])
     if issue_num in repo_state:
@@ -1268,43 +1141,26 @@ def process_issue(owner, repo, issue, state, project_ctx):
     if str(issue_num) in state["claimed"]:
         return  # 正在处理
 
-    labels = gitea_get_labels(owner, repo, issue_num)
-
-    # 跳过已有明确状态 label 的
-    skip_labels = [LABEL_NEEDS_INFO, LABEL_READY, LABEL_RUNNING, LABEL_DONE]
-    if any(l in skip_labels for l in labels):
-        return
-
     title = issue["title"]
     body = (issue["body"] or "").strip()
     print(f"[{repo}] Processing issue #{issue_num}: {title}")
 
-    result = check_intake(owner, repo, issue, project_ctx)
+    # 生成 branch 名称
+    s = slugify(title)
+    branch = f"feat/issue-{issue_num}-{s}"
 
-    if result[0] == "needs-info":
-        questions = result[1]
-        gitea_post(
-            f"/repos/{owner}/{repo}/issues/{issue_num}/comments",
-            {"body": f"## Hermes Intake: 需要补充信息\n\n" + "\n".join(f"- {q}" for q in questions)}
-        )
-        gitea_post_label(owner, repo, issue_num, LABEL_NEEDS_INFO)
-        print(f"  → needs-info")
-
-    elif result[0] == "ready":
-        tasks_content = result[1]
-        branch = result[2]
-        gitea_post_label(owner, repo, issue_num, LABEL_READY)
-        agent_id = dispatch_opencode(owner, repo, issue, tasks_content, branch, project_ctx)
-        state["claimed"][str(issue_num)] = {
-            "repo": repo,
-            "owner": owner,
-            "branch": branch,
-            "agent_id": agent_id,
-            "tasks": tasks_content,
-            "claimed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        }
-        gitea_post_label(owner, repo, issue_num, LABEL_RUNNING)
-        print(f"  → ready, dispatched agent {agent_id}")
+    # 直接 dispatch 到 OpenCode（由 task-rewrite Skill 处理）
+    agent_id = dispatch_opencode(owner, repo, issue, branch, project_ctx)
+    state["claimed"][str(issue_num)] = {
+        "repo": repo,
+        "owner": owner,
+        "branch": branch,
+        "agent_id": agent_id,
+        "tasks": "",
+        "claimed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+    gitea_post_label(owner, repo, issue_num, LABEL_RUNNING)
+    print(f"  → dispatched agent {agent_id}")
 
 def check_completion(owner, repo, issue_num_str, info, state):
     """检查 claimed 任务是否完成"""
@@ -1516,9 +1372,33 @@ def main():
               + (f" ⚠️ old_format={old_format_found}" if old_format_found else ""))
         if not passed:
             print(f"       gaps: {gaps}")
-            report_check_result(owner, repo, passed, gaps, score, old_format_found)
-            print(f"  [{repo}] Skipping issue processing (harness incomplete)")
-            continue
+            # harness 不完整 → 尝试重新生成并推送
+            print(f"  [{repo}] Harness incomplete, regenerating from local scan...")
+            default_branch = get_default_branch(owner, repo)
+            work_dir = infer_work_dir(owner, repo)
+            if work_dir:
+                scan_result = scan_local_project(work_dir)
+                files = generate_harness_files(owner, repo, scan_result, default_branch, local_path=work_dir)
+                written = write_harness_locally_and_push(work_dir, files)
+                if written:
+                    print(f"  → regenerated {len(written)} files, pushing...")
+                    # 重新加载验证
+                    project_ctx = load_project_context(owner, repo)
+                    passed, gaps, score, _ = check_harness_quality(owner, repo, project_ctx)
+                    print(f"  [{repo}] Re-check: {'✅' if passed else '⚠️'} {score}/10")
+                    if not passed:
+                        print(f"       gaps still: {gaps}")
+                        report_check_result(owner, repo, passed, gaps, score, False)
+                        print(f"  [{repo}] Skipping issue processing (harness incomplete, regeneration failed)")
+                        continue
+                else:
+                    print(f"  → regeneration failed")
+                    report_check_result(owner, repo, passed, gaps, score, False)
+                    print(f"  [{repo}] Skipping issue processing (harness incomplete)")
+                    continue
+            else:
+                print(f"  [{repo}] No local path, skipping issue processing")
+                continue
 
         # 清理 stale claim：分支不存在 = OpenCode 失败
         stale = []

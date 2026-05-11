@@ -1,4 +1,18 @@
-# Intake Skill
+# Intake Skill（已废弃）
+
+> 状态：**已废弃**（2026-05-11）
+> 废弃原因：所有 issue 均来自 owner 本人，已做过人工筛选，无需预过滤。
+
+## 原设计（保留供参考）
+
+intake 原本负责判断 issue 是否可执行、是否重复、信息是否完整。
+由于所有 issue 都来自 owner 本人，这一层被移除，简化为：
+
+```
+Issue → task-rewrite → dispatch → evaluation → close
+```
+
+如需恢复此层，参考 git history。
 
 > 判断 Gitea Issue 是否可以进入 Task Rewrite 阶段。
 

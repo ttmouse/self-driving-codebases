@@ -10,7 +10,7 @@ Context 路由按任务类型分：
 | Task Type | Required Context |
 |---|---|
 | poller bug-fix | scripts/gitea_issue_poller.py + docs/架构设计.md |
-| skill 新增/修改 | skills/intake.md / task-rewrite.md / evaluation.md |
+| skill 新增/修改 | skills/task-rewrite.md / evaluation.md |
 | 架构调整 | docs/架构设计.md + skills/ 对应文件 |
 | 新增项目接入 | docs/架构设计.md + 参考/cursor_self_driving_codebases.md |
 | 测试验证 | tests/WEB-share-issue-1-task-rewrite.md |
@@ -30,7 +30,7 @@ Context 路由按任务类型分：
 
 ## 热上下文（每次任务都需要）
 
-- skills/{intake,task-rewrite,evaluation}.md（对应 task type）
+- skills/{task-rewrite,evaluation}.md（对应 task type）
 - docs/架构设计.md（架构背景）
 
 ## 冷上下文（按需）

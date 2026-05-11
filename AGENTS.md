@@ -2,7 +2,10 @@
 
 ## Purpose
 
-Hermes 主控的多 Agent 自动化研发流水线。定时扫描 Gitea repos，处理带 .harness/ 的项目 Issue。
+Hermes 主控的多 Agent 自动化研发流水线。定时扫描所有 Gitea repos：
+1. 没有 .harness/ 的项目 → 自动 bootstrap 生成
+2. 有 .harness/ 但不完整 → 尝试重新生成 → 成功则继续，失败则跳过
+3. 有 .harness/ 且完整 → 正常处理 Issue
 
 ## Entry Rule
 
@@ -18,12 +21,44 @@ Hermes 主控的多 Agent 自动化研发流水线。定时扫描 Gitea repos，
 - State 文件（~/.hermes/cron/gitea_issue_poller_state.json）不要手动编辑
 - Gitea API 能力受自托管版本限制，先验证再假设
 
-## Context Files
+## Agent skills
 
-- 架构：docs/架构设计.md
-- Skills：skills/intake.md, skills/task-rewrite.md, skills/evaluation.md
-- 测试记录：tests/WEB-share-issue-1-task-rewrite.md
-- Project Profile：.project-profile.md（内部用）
+### Issue tracker
+
+GitHub issues 用于管理 meta 项目自身（poller 优化、skill 开发等）。Gitea issues 由 poller 自动扫描处理。详见 `docs/agents/issue-tracker.md`。
+
+### Triage labels
+
+使用 Matt Pocock 默认值。详见 `docs/agents/triage-labels.md`。
+
+### Domain docs
+
+Multi-context 布局。详见 `docs/agents/domain.md`。
+
+## Key Commands
+
+| Purpose | Command |
+|---------|---------|
+| Run poller | `python3 scripts/gitea_issue_poller.py` |
+| Check state | `cat ~/.hermes/cron/gitea_issue_poller_state.json` |
+
+## Coding Style
+
+- **Python 3** — scripts use standard library only (no external dependencies)
+- **Indentation** — 4 spaces
+- **Naming** — `snake_case` for functions/variables, `PascalCase` for classes
+- **Line length** — max 120 characters
+- **Shebang** — `#!/usr/bin/env python3`
+
+## Testing
+
+This is a script project without a test framework. Skill validation is documented in `tests/*.md`.
+
+## Commits & Pull Requests
+
+- Commits follow conventional format: `type: description` (e.g., `docs: add architecture diagram`)
+- PRs should reference Gitea issue numbers
+- Small, focused changes preferred
 
 ## Source
 
