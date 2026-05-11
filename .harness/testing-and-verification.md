@@ -10,7 +10,7 @@
 | Stage | Script | Regression Test | Status |
 |-------|--------|-----------------|--------|
 | 1 | `stage1_discovery.py` | ✅ `python tests/run_stage.py 1` | PASS (6/6 checks) |
-| 2 | (not implemented) | ❌ blocked (missing fixture) | - |
+| 2 | `stage2_planning.py` (simulated in runner) | ✅ `python tests/run_stage.py 2` | PASS (7/7 checks) |
 | 3-9 | (not implemented) | ❌ blocked (missing fixture) | - |
 
 ## Regression Test Infrastructure
@@ -89,7 +89,8 @@ python3 scripts/stage1_discovery.py
 - [x] state_anomalies 正确填充（不只是 `[]`）
 - [x] blockers 正确识别 stale claim
 - [x] Regression test infrastructure operational
-- [ ] Stage 2-9 fixture + runner implementation (pending)
+- [x] Stage 2 fixture + runner implementation (done)
+- [ ] Stage 3-9 fixture + runner implementation (pending)
 
 ## Regression Prevention
 

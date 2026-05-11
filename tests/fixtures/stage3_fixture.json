@@ -1,0 +1,162 @@
+{
+  "description": "阶段3回归测试固定输入 - insufficient_info场景（issue无body，repo无源代码，疑似重复）",
+  "fixture_version": "1.0.0",
+  "inputs": {
+    "stage2_output": {
+      "run_id": "fixture-discovery-20260511",
+      "stage_attempt_id": "fixture-discovery-20260511-s2-a1",
+      "stage": 2,
+      "stage_name": "队列规划验证",
+      "status": "pass",
+      "generated_at": "2026-05-11T00:00:00Z",
+      "attempt": 1,
+      "policy_versions": {
+        "lifecycle_doc": "docs/任务生命周期.md",
+        "stage_guide": "docs/阶段执行指南.md",
+        "architecture_doc": "docs/架构设计.md",
+        "skill": null
+      },
+      "inputs": [
+        {
+          "name": "discovery_structured_output",
+          "source": "fixture.stage1_output",
+          "readonly": true
+        },
+        {
+          "name": "poller_state",
+          "source": "fixture.state",
+          "readonly": true
+        }
+      ],
+      "evidence_refs": [
+        {
+          "ref": "input-stage1",
+          "kind": "structured_output",
+          "source": "fixture.stage1_output",
+          "readonly": true,
+          "summary": "Stage 1 discovery output from fixture"
+        },
+        {
+          "ref": "input-state",
+          "kind": "structured_output",
+          "source": "fixture.state",
+          "readonly": true,
+          "summary": "Poller state from fixture"
+        }
+      ],
+      "outputs": {
+        "active_execution_exists": true,
+        "candidate_queue": [
+          {
+            "owner": "test-owner",
+            "repo": "test-repo",
+            "issue_number": 5,
+            "title": "希望左侧列表里面能够新增加一个自定义名称",
+            "priority_rank": 1,
+            "queue_state": "candidate",
+            "reason": "no_active_execution_for_repo_scope_clear",
+            "next_stage": "任务类型判断"
+          }
+        ],
+        "blocked_queue": [],
+        "running_queue": [
+          {
+            "owner": "test-owner",
+            "repo": "test-repo",
+            "issue_number": 3,
+            "branch": "feat/issue-3-active",
+            "agent_id": "agent-3",
+            "claimed_at": "2026-05-11T00:00:00Z"
+          }
+        ],
+        "recommended_next_issue": {
+          "owner": "test-owner",
+          "repo": "test-repo",
+          "issue_number": 5,
+          "reason": "highest_ranked_candidate"
+        }
+      },
+      "decisions": [
+        {
+          "decision": "recommend_next_issue",
+          "reason": "candidate_queue_rank_1",
+          "evidence_refs": ["input-stage1"],
+          "evidence_summary": [
+            "Candidate queue has 1 items, blocked queue has 0 items."
+          ]
+        }
+      ],
+      "failure": null,
+      "metrics": {
+        "duration_seconds": 0.01,
+        "commands_run": 0,
+        "files_read": 0
+      },
+      "blockers": [],
+      "side_effects": [],
+      "external_side_effects": [
+        {
+          "kind": "none",
+          "ref": null,
+          "summary": "No external side effects."
+        }
+      ],
+      "next_stage": "任务类型判断"
+    },
+    "issue": {
+      "owner": "test-owner",
+      "repo": "test-repo",
+      "issue_number": 5,
+      "title": "希望左侧列表里面能够新增加一个自定义名称",
+      "body": null,
+      "state": "open"
+    },
+    "repo_context": {
+      "owner": "test-owner",
+      "repo": "test-repo",
+      "has_harness": true,
+      "has_source_code": false,
+      "harness_files": [
+        "AGENTS.md",
+        "CONTEXT-MAP.md",
+        ".harness/commands.md",
+        ".harness/working-boundaries.md"
+      ],
+      "source_files": []
+    },
+    "claimed_issues": [
+      {
+        "owner": "test-owner",
+        "repo": "test-repo",
+        "issue_number": 3,
+        "title": "左侧列表的名称（别名功能）",
+        "branch": "feat/issue-3-active",
+        "tasks_summary": "在左侧的项目列表里面增加一个改名功能，相当于是个别名"
+      }
+    ]
+  },
+  "expected_output": {
+    "status": "blocked",
+    "stage": 3,
+    "stage_name": "任务类型判断",
+    "outputs": {
+      "classification": "insufficient_info",
+      "recommended_next_stage": "人工补充",
+      "missing_information_count": 3,
+      "risks_count": 2
+    }
+  },
+  "validation_notes": {
+    "insufficient_info_reason": "issue #5 has no body (only title), repo has harness but no source code, and similar feature is being worked on in issue #3",
+    "missing_information_expected": [
+      "issue_body_missing",
+      "source_code_not_accessible",
+      "possible_duplicate_with_issue_3"
+    ],
+    "risks_expected": [
+      "possible_duplicate_with_running_issue",
+      "cannot_verify_implementation_status"
+    ],
+    "recommended_next_stage": "人工补充"
+  }
+}

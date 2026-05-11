@@ -1,32 +1,32 @@
-# Docs/Agents — Agent Context Layer
+# Docs/Agents — Agent 上下文层
 
 > generated_by: init-deep
 > generated_at: 2026-05-11
 
-## Overview
+## 概述
 
-Agent-facing documentation for this meta project.
+此元项目的 Agent 面向文档。
 
-## Files
+## 文件
 
-| File | Purpose |
-|------|---------|
-| `domain.md` | Multi-context layout for this project |
-| `harness-principles.md` | AI-first / contract-first principles (source of truth for outputs) |
-| `issue-tracker.md` | Issue tracker configuration |
-| `triage-labels.md` | Matt Pocock triage label vocabulary |
+| 文件 | 用途 |
+|------|------|
+| `domain.md` | 此项目的多上下文布局 |
+| `harness-principles.md` | AI-first / contract-first 原则（输出的事实来源） |
+| `issue-tracker.md` | Issue 追踪器配置 |
+| `triage-labels.md` | Matt Pocock triage 标签词汇 |
 
-## Key Principles (from harness-principles.md)
+## 核心原则（来自 harness-principles.md）
 
-- **AI-first**: Stage outputs primarily for next AI agent, human reading is secondary
-- **Contract-first**: Stage output = structured JSON/YAML contract, not Markdown narrative
-- **Minimal handoff**: Only fields the next stage must consume go in main output
-- **Structured source of truth**: If natural language conflicts with structured output, structured wins
-- **Machine-parseable**: JSON preferred, YAML must pass parse validation
-- **Evidence-linked decisions**: Every decision must cite `evidence_refs`
-- **Side-effect separation**: Local report vs external (Gitea/state/OpenCode) side effects
+- **AI-first**: 阶段产物首先给下一个 AI agent 消费，人类阅读只是辅助
+- **Contract-first**: 阶段输出 = 结构化 JSON/YAML 契约，不是 Markdown 叙事
+- **Minimal handoff**: 只把下一阶段必须消费的字段放进主输出
+- **Structured source of truth**: 如果自然语言与结构化输出冲突，以结构化输出为准
+- **Machine-parseable**: 优先使用 JSON，YAML 必须通过解析校验
+- **Evidence-linked decisions**: 每个决策必须引用 `evidence_refs`
+- **Side-effect separation**: 区分本地报告与外部（Gitea/state/OpenCode）副作用
 
-## Notes
+## 备注
 
-- These files define how agents should behave, not implementation details
-- `harness-principles.md` is the most critical — referenced by AGENTS.md Entry Rule
+- 这些文件定义 agent 应该如何行为，不是实现细节
+- `harness-principles.md` 是最关键的 — 被 AGENTS.md 的 Entry Rule 引用

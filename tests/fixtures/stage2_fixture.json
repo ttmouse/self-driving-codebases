@@ -1,0 +1,105 @@
+{
+  "description": "阶段2回归测试固定输入 - 覆盖候选/阻塞/运行三种队列状态",
+  "fixture_version": "1.0.0",
+  "inputs": {
+    "stage1_output": {
+      "run_id": "fixture-discovery-20260511",
+      "stage": 1,
+      "outputs": {
+        "discovered_issues": [
+          {
+            "owner": "test-owner",
+            "repo": "test-repo",
+            "issue_number": 1,
+            "title": "Already processed",
+            "pipeline_state": "processed",
+            "reason": "in_state_processed"
+          },
+          {
+            "owner": "test-owner",
+            "repo": "test-repo",
+            "issue_number": 2,
+            "title": "Already claimed with valid branch",
+            "pipeline_state": "claimed",
+            "reason": "in_state_claimed"
+          },
+          {
+            "owner": "test-owner",
+            "repo": "test-repo",
+            "issue_number": 3,
+            "title": "Running issue with branch",
+            "pipeline_state": "claimed",
+            "reason": "in_state_claimed"
+          },
+          {
+            "owner": "test-owner",
+            "repo": "test-repo",
+            "issue_number": 4,
+            "title": "New candidate issue - scope clear",
+            "pipeline_state": "new",
+            "reason": "not_in_processed_or_claimed"
+          },
+          {
+            "owner": "test-owner",
+            "repo": "pm2-swift",
+            "issue_number": 2,
+            "title": "New issue - needs more info",
+            "pipeline_state": "new",
+            "reason": "not_in_processed_or_claimed"
+          }
+        ],
+        "queue_view": [
+          {
+            "owner": "test-owner",
+            "repo": "test-repo",
+            "issue_numbers": [4]
+          },
+          {
+            "owner": "test-owner",
+            "repo": "pm2-swift",
+            "issue_numbers": [2]
+          }
+        ],
+        "state_anomalies": []
+      }
+    },
+    "state": {
+      "processed": {
+        "test-repo": [1]
+      },
+      "claimed": {
+        "2": {"repo": "test-repo", "branch": "feat/issue-2"},
+        "3": {"repo": "test-repo", "branch": "feat/issue-3-active"}
+      },
+      "bootstrapped": {},
+      "last_run": "2026-05-11T00:00:00Z"
+    },
+    "active_branches": {
+      "test-repo": ["main"]
+    }
+  },
+    "expected_output": {
+      "status": "pass",
+      "stage": 2,
+      "stage_name": "队列规划验证",
+      "outputs": {
+        "active_execution_exists": false,
+        "candidate_queue_count": 1,
+        "blocked_queue_count": 1,
+        "running_queue_count": 0,
+        "recommended_next_issue": {
+          "owner": "test-owner",
+          "repo": "test-repo",
+          "issue_number": 4,
+          "reason": "highest_ranked_candidate"
+        }
+      }
+    },
+    "validation_notes": {
+      "no_active_execution": "test-repo #3 branch not in active_branches, so not running",
+      "candidate_issue": "test-repo #4 should be in candidate_queue (rank 1, reason: no_active_exec_for_repo)",
+      "blocked_issue": "pm2-swift #2 should be in blocked_queue (reason: title has 'needs')",
+      "running_issue": "test-repo #3 should NOT be in running_queue (branch not active)",
+      "recommended": "test-repo #4 should be recommended as next issue (candidate rank 1)"
+    }
+}

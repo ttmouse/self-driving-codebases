@@ -1,0 +1,80 @@
+{
+  "description": "阶段2回归测试固定输入 - blocked-only场景：所有new issue都阻塞",
+  "fixture_version": "1.0.0",
+  "inputs": {
+    "stage1_output": {
+      "run_id": "fixture-discovery-blockedonly-20260511",
+      "stage": 1,
+      "outputs": {
+        "discovered_issues": [
+          {
+            "owner": "test-owner",
+            "repo": "test-repo",
+            "issue_number": 1,
+            "title": "Running issue",
+            "pipeline_state": "claimed",
+            "reason": "in_state_claimed"
+          },
+          {
+            "owner": "test-owner",
+            "repo": "test-repo",
+            "issue_number": 2,
+            "title": "New issue but repo already running",
+            "pipeline_state": "new",
+            "reason": "not_in_processed_or_claimed"
+          },
+          {
+            "owner": "test-owner",
+            "repo": "pm2-swift",
+            "issue_number": 3,
+            "title": "New issue needs more info",
+            "pipeline_state": "new",
+            "reason": "not_in_processed_or_claimed"
+          }
+        ],
+        "queue_view": [
+          {
+            "owner": "test-owner",
+            "repo": "test-repo",
+            "issue_numbers": [2]
+          },
+          {
+            "owner": "test-owner",
+            "repo": "pm2-swift",
+            "issue_numbers": [3]
+          }
+        ],
+        "state_anomalies": []
+      }
+    },
+    "state": {
+      "processed": {},
+      "claimed": {
+        "1": {"repo": "test-repo", "branch": "feat/issue-1-active"}
+      },
+      "bootstrapped": {},
+      "last_run": "2026-05-11T00:00:00Z"
+    },
+    "active_branches": {
+      "test-repo": ["main", "feat/issue-1-active"]
+    }
+  },
+  "expected_output": {
+    "status": "pass",
+    "stage": 2,
+    "stage_name": "队列规划验证",
+    "outputs": {
+      "active_execution_exists": true,
+      "candidate_queue_count": 0,
+      "blocked_queue_count": 2,
+      "running_queue_count": 1,
+      "recommended_next_issue": null
+    }
+  },
+  "validation_notes": {
+    "active_execution": "test-repo #1 is running with branch feat/issue-1-active",
+    "blocked_reason_1": "test-repo #2 blocked: repo already has active execution",
+    "blocked_reason_2": "pm2-swift #3 blocked: needs info keyword in title",
+    "recommended": "recommended_next_issue is null (candidate empty, blocked non-empty)"
+  }
+}
