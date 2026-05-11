@@ -16,8 +16,10 @@ Hermes 主控的多 Agent 自动化研发流水线。当前项目按“任务生
 处理 Issue 前：
 1. 读 `CONTEXT-MAP.md` 确认 context 文件路径
 2. 读 `docs/任务生命周期.md` 理解当前九个验证关卡
-3. 读对应 skill（skills/task-rewrite.md / evaluation.md）
-4. 读 docs/架构设计.md 理解全流程
+3. 读 `docs/阶段执行指南.md` 理解通用 structured_output 契约
+4. 如涉及 run 结束、失败归因或改进提案，读 `docs/运行复盘.md`
+5. 读对应 skill（skills/task-rewrite.md / evaluation.md）
+6. 读 docs/架构设计.md 理解全流程
 
 ## Non-negotiable Rules
 
@@ -25,6 +27,7 @@ Hermes 主控的多 Agent 自动化研发流水线。当前项目按“任务生
 - Skills 是推理层，修改前要确认逻辑等价
 - State 文件（~/.hermes/cron/gitea_issue_poller_state.json）不要手动编辑
 - Gitea API 能力受自托管版本限制，先验证再假设
+- 运行复盘只能生成改进提案，不能在业务 run 中直接改长期规则
 
 ## Agent skills
 

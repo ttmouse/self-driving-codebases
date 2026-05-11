@@ -16,6 +16,9 @@
 ## 输入
 
 ```yaml
+run:
+  run_id: string
+  stage_attempt_id: string
 issue:
   number: int
   title: string
@@ -223,6 +226,31 @@ interface HtmlFile {
 5. task-rewrite skill 调用 → 生成冻结 tasks.md
 6. tasks.md 写入 state.claimed[issue_num].tasks
 7. poller 读取 tasks_content dispatch 给 OpenCode
+
+## 运行事实要求
+
+第五阶段输出必须符合 `docs/阶段执行指南.md` 的通用 `structured_output` 契约，并额外保证：
+
+- 继承前序阶段的 `run_id`。
+- 生成新的 `stage_attempt_id` 和 `contract_id`。
+- `policy_versions.skill` 指向当前 `skills/task-rewrite.md` 版本。
+- 每个 `code_facts`、`allowed_files`、`forbidden_scope` 和 `acceptance_criteria` 的关键判断都能追溯到 `evidence_refs`。
+- 如果不能生成冻结任务合约，必须填充 `failure`，优先使用 `contract_error`、`scope_error`、`classification_error` 或 `human_input_needed`。
+- 本阶段不派发 Worker；如果只生成 tasks.md，`side_effects` 只能记录文件产出或 `kind: none`，不能记录 dispatch。
+
+示例：
+
+```yaml
+failure:
+  category: contract_error
+  code: allowed_files_missing
+  caused_by_stage: 任务合约生成
+  detected_at_stage: 任务合约生成
+  retryable: false
+  recommended_action: refine_task_contract
+  evidence_refs:
+    - contract-001
+```
 
 ## Stop Conditions
 

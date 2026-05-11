@@ -13,6 +13,7 @@ Context 路由按任务类型分：
 | skill 新增/修改 | skills/task-rewrite.md / evaluation.md |
 | 架构调整 | docs/架构设计.md + skills/ 对应文件 |
 | 任务生命周期调整 | docs/任务生命周期.md + docs/架构设计.md |
+| 运行事实 / 复盘协议调整 | docs/运行复盘.md + docs/任务生命周期.md + docs/阶段执行指南.md |
 | 新增项目接入 | docs/架构设计.md + 参考/cursor_self_driving_codebases.md |
 | 阶段执行 | docs/阶段执行指南.md + docs/任务生命周期.md |
 | 测试验证 | tests/阶段*.md / tests/WEB-share-issue-1-task-rewrite.md |
@@ -37,6 +38,7 @@ Context 路由按任务类型分：
 - docs/架构设计.md（架构背景）
 - docs/任务生命周期.md（中文阶段定义）
 - docs/阶段执行指南.md（阶段执行步骤）
+- docs/运行复盘.md（run 结束后的失败归因、指标和改进提案）
 
 ## 冷上下文（按需）
 

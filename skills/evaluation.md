@@ -16,6 +16,9 @@
 ## 输入
 
 ```yaml
+run:
+  run_id: string
+  stage_attempt_id: string
 issue:
   number: int
   title: string
@@ -132,6 +135,31 @@ Poller 目前没有完整 evaluation 逻辑。
 1. poller 检查 `state.claimed` 中各 issue 的 agent 状态
 2. 调用 `hermes chat --skill evaluation` 验证
 3. 根据决策更新 issue（close / 重新 dispatch / needs-info）
+
+## 运行事实要求
+
+第八阶段输出必须符合 `docs/阶段执行指南.md` 的通用 `structured_output` 契约，并额外保证：
+
+- 继承前序阶段的 `run_id`。
+- 生成新的 `stage_attempt_id`。
+- `policy_versions.skill` 指向当前 `skills/evaluation.md` 版本。
+- 分支检查、文件范围检查、禁止范围检查、验证命令结果、验收标准检查和风险检查都必须写入 `evidence_refs`。
+- 失败时必须填充 `failure`，并区分 `handoff_error`、`worker_error`、`validation_error`、`environment_error` 和 `human_input_needed`。
+- 本阶段不关闭 issue，不生成后续任务；`side_effects` 必须为 `kind: none`。
+
+示例：
+
+```yaml
+failure:
+  category: worker_error
+  code: modified_file_outside_allowed_scope
+  caused_by_stage: 执行派发
+  detected_at_stage: 阶段验收
+  retryable: true
+  recommended_action: create_followup_fix_task
+  evidence_refs:
+    - diff-001
+```
 
 ## 特殊情况处理
 
