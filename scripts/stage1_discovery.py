@@ -148,14 +148,14 @@ def classify_issue(issue, owner, repo, state, branch_cache):
     # ── 已处理 ──
     if repo in processed:
         repo_processed = processed[repo]
-            if isinstance(repo_processed, list) and issue_num in repo_processed:
-                return {
-                    "owner": owner,
-                    "repo": repo,
-                    "issue_number": issue_num,
-                    "title": title,
-                    "gitea_state": gitea_state,
-                    "pipeline_state": "processed",
+        if isinstance(repo_processed, list) and issue_num in repo_processed:
+            return {
+                "owner": owner,
+                "repo": repo,
+                "issue_number": issue_num,
+                "title": title,
+                "gitea_state": gitea_state,
+                "pipeline_state": "processed",
                 "reason": "in_state_processed",
             }
 
@@ -500,7 +500,7 @@ def generate_report(all_repos, repo_data_list, discovered_issues, anomalies, sta
     else:
         s6_lines.append("- **多工单队列**：- 无新 issue\n")
     # 阻塞问题
-    total_blockers = len(stale_claims_found) + len(stale_claims_in_state)
+    total_blockers = len(stale_claims)
     if total_blockers > 0:
         s6_lines.append(f"- **阻塞问题**：⚠️ {total_blockers} 个问题需关注\n")
     else:
@@ -589,11 +589,11 @@ def generate_report(all_repos, repo_data_list, discovered_issues, anomalies, sta
                 f"Repos: {', '.join(m['repo'] for m in count_mismatches)}",
             ],
         })
-    if stale_claims_found:
-        stale_refs = ", ".join(f"{d['repo']}#{d['issue_number']}" for d in stale_claims_found)
+    if stale_claims:
+        stale_refs = ", ".join(f"{a['repo']}#{a['issue_number']}" for a in stale_claims)
         decisions.append({
             "decision": "stale_claims_detected",
-            "reason": f"{len(stale_claims_found)} claimed issues have missing branches",
+            "reason": f"{len(stale_claims)} claimed issues are stale or abnormal",
             "evidence_refs": ["input-state", "input-branches"],
             "evidence_summary": [
                 f"Issues: {stale_refs}",
@@ -602,158 +602,121 @@ def generate_report(all_repos, repo_data_list, discovered_issues, anomalies, sta
 
     # blockers
     blockers = []
-    for d in stale_claims_found:
+    for a in stale_claims:
         blockers.append({
-            "type": "stale_claim",
-            "ref": f"{d['repo']}#{d['issue_number']}",
-            "summary": d["reason"],
-            "suggested_action": "review_and_clean_claim_in_state",
-        })
-    for a in stale_claims_in_state:
-        blockers.append({
-            "type": "stale_claim_in_state",
+            "type": a["type"],
             "ref": f"{a['repo']}#{a['issue_number']}",
             "summary": a["detail"],
-            "suggested_action": "review_claimed_issue",
+            "blocks_next_stage": False,
+            "suggested_action": "review_and_clean_claim_in_state",
         })
 
     duration = metrics_stop()
-
-    yaml_parts = [
-        "structured_output:",
-        f'  run_id: "{run_id}"',
-        f'  stage_attempt_id: "{stage_attempt_id}"',
-        "  stage: 1",
-        "  stage_name: 工单发现验证",
-        "  status: pass",
-        f'  generated_at: "{time_str}"',
-        "  attempt: 1",
-        "  policy_versions:",
-        "    lifecycle_doc: docs/任务生命周期.md",
-        "    stage_guide: docs/阶段执行指南.md",
-        "    architecture_doc: docs/架构设计.md",
-        "    skill: null",
-        "  inputs:",
-        "    - name: gitea_repos",
-        '      source: "GET /user/repos"',
-        "      readonly: true",
-        '      evidence_ref: input-repos',
-        "    - name: gitea_open_issues",
-        '      source: "GET /repos/{owner}/{repo}/issues?state=open"',
-        "      readonly: true",
-        '      evidence_ref: input-issues',
-        "    - name: poller_state",
-        '      source: "~/.hermes/cron/gitea_issue_poller_state.json"',
-        "      readonly: true",
-        '      evidence_ref: input-state',
-        "  evidence_refs:",
-        "    - ref: input-repos",
-        "      kind: api_response",
-        '      source: "GET /user/repos"',
-        "      readonly: true",
-        '      summary: "All repos with open_issues_count"',
-        "    - ref: input-issues",
-        "      kind: api_response",
-        '      source: "GET /repos/{owner}/{repo}/issues?state=open"',
-        "      readonly: true",
-        '      summary: "Open issues for each repo (PRs filtered)"',
-        "    - ref: input-state",
-        "      kind: file_excerpt",
-        '      source: "~/.hermes/cron/gitea_issue_poller_state.json"',
-        "      readonly: true",
-        '      summary: "Poller state showing processed/claimed/bootstrapped"',
+    evidence_refs = [
+        {
+            "ref": "input-repos",
+            "kind": "api_response",
+            "source": "GET /user/repos",
+            "readonly": True,
+            "summary": "All repos with open_issues_count",
+        },
+        {
+            "ref": "input-issues",
+            "kind": "api_response",
+            "source": "GET /repos/{owner}/{repo}/issues?state=open",
+            "readonly": True,
+            "summary": "Open issues for each repo (PRs filtered)",
+        },
+        {
+            "ref": "input-state",
+            "kind": "file_excerpt",
+            "source": str(STATE_FILE),
+            "readonly": True,
+            "summary": "Poller state showing processed/claimed/bootstrapped",
+        },
     ]
+    if any("input-branches" in dec.get("evidence_refs", []) for dec in decisions):
+        evidence_refs.append({
+            "ref": "input-branches",
+            "kind": "api_response",
+            "source": "GET /repos/{owner}/{repo}/branches",
+            "readonly": True,
+            "summary": "Branch lists used to verify claimed branches",
+        })
 
-    # outputs
-    yaml_parts.append("  outputs:")
-    yaml_parts.append(f"    repo_count: {repo_count}")
-    yaml_parts.append(f"    repos_with_open_issues_count: {repos_with_open_count}")
-    yaml_parts.append(f"    open_issues_count: {open_count}")
-    yaml_parts.append(f"    processed_issues_count: {processed_count}")
-    yaml_parts.append(f"    claimed_issues_count: {claimed_count}")
-    yaml_parts.append(f"    new_issues_count: {new_count}")
-    yaml_parts.append("    repos:")
-    for r in yaml_repos:
-        yaml_parts.append(f"      - owner: {r['owner']}")
-        yaml_parts.append(f"        repo: {r['repo']}")
-        yaml_parts.append(f"        gitea_open_issues_count: {r['gitea_open_issues_count']}")
-        yaml_parts.append(f"        fetched_open_issues_count: {r['fetched_open_issues_count']}")
-        yaml_parts.append(f"        count_matches: {str(r['count_matches']).lower()}")
+    structured = {
+        "structured_output": {
+            "run_id": run_id,
+            "stage_attempt_id": stage_attempt_id,
+            "stage": 1,
+            "stage_name": "工单发现验证",
+            "status": "pass",
+            "generated_at": time_str,
+            "attempt": 1,
+            "policy_versions": {
+                "lifecycle_doc": "docs/任务生命周期.md",
+                "stage_guide": "docs/阶段执行指南.md",
+                "architecture_doc": "docs/架构设计.md",
+                "skill": None,
+            },
+            "inputs": [
+                {"name": "gitea_repos", "source": "GET /user/repos", "readonly": True, "evidence_ref": "input-repos"},
+                {
+                    "name": "gitea_open_issues",
+                    "source": "GET /repos/{owner}/{repo}/issues?state=open",
+                    "readonly": True,
+                    "evidence_ref": "input-issues",
+                },
+                {"name": "poller_state", "source": str(STATE_FILE), "readonly": True, "evidence_ref": "input-state"},
+            ],
+            "evidence_refs": evidence_refs,
+            "outputs": {
+                "repo_count": repo_count,
+                "repos_with_open_issues_count": repos_with_open_count,
+                "open_issues_count": open_count,
+                "processed_issues_count": processed_count,
+                "claimed_issues_count": claimed_count,
+                "new_issues_count": new_count,
+                "abnormal_issues_count": abnormal_count,
+                "repos": yaml_repos,
+                "discovered_issues": yaml_issues,
+                "queue_view": yaml_queue_view,
+                "state_anomalies": yaml_anomalies,
+            },
+            "decisions": decisions,
+            "failure": None,
+            "metrics": {
+                "duration_seconds": duration,
+                "commands_run": _metrics["commands_run"],
+                "files_read": _metrics["files_read"],
+            },
+            "blockers": blockers,
+            "side_effects": [
+                {
+                    "kind": "report_written",
+                    "ref": "tests/阶段一-工单发现报告-YYYY-MM-DD.md",
+                    "summary": "Discovery report written locally.",
+                }
+            ],
+            "external_side_effects": [
+                {
+                    "kind": "none",
+                    "ref": None,
+                    "summary": "No Gitea, state, branch, or OpenCode side effects.",
+                }
+            ],
+            "next_stage": "队列规划验证",
+        }
+    }
 
-    yaml_parts.append("    discovered_issues:")
-    for d in yaml_issues:
-        yaml_parts.append(f"      - owner: {d['owner']}")
-        yaml_parts.append(f"        repo: {d['repo']}")
-        yaml_parts.append(f"        issue_number: {d['issue_number']}")
-        title_escaped = d["title"].replace('"', "'")
-        yaml_parts.append(f'        title: "{title_escaped}"')
-        yaml_parts.append(f"        gitea_state: {d['gitea_state']}")
-        yaml_parts.append(f"        pipeline_state: {d['pipeline_state']}")
-        yaml_parts.append(f"        reason: {d['reason']}")
-
-    yaml_parts.append("    queue_view:")
-    for q in yaml_queue_view:
-        yaml_parts.append(f"      - owner: {q['owner']}")
-        yaml_parts.append(f"        repo: {q['repo']}")
-        yaml_parts.append(f"        issue_numbers: {json.dumps(q['issue_numbers'])}")
-
-    yaml_parts.append("    state_anomalies: []" if not yaml_anomalies else "    state_anomalies:")
-    for a in yaml_anomalies:
-        yaml_parts.append(f"      - type: {a['type']}")
-        if "owner" in a:
-            yaml_parts.append(f"        owner: {a['owner']}")
-        if "repo" in a:
-            yaml_parts.append(f"        repo: {a['repo']}")
-        if "issue_number" in a:
-            yaml_parts.append(f"        issue_number: {a['issue_number']}")
-        if a["type"] == "count_mismatch":
-            yaml_parts.append(f"        gitea_count: {a['gitea_count']}")
-            yaml_parts.append(f"        fetched_count: {a['fetched_count']}")
-        if "detail" in a:
-            detail_val = a["detail"].replace('"', "'")
-            yaml_parts.append(f'        detail: "{detail_val}"')
-
-    # decisions
-    yaml_parts.append("  decisions:")
-    for dec in decisions:
-        yaml_parts.append(f"    - decision: {dec['decision']}")
-        yaml_parts.append(f"      reason: {dec['reason']}")
-        yaml_parts.append("      evidence_refs:")
-        for er in dec["evidence_refs"]:
-            yaml_parts.append(f"        - {er}")
-        yaml_parts.append("      evidence_summary:")
-        for es in dec["evidence_summary"]:
-            yaml_parts.append(f'        - "{es}"')
-
-    yaml_parts.append("  failure: null")
-
-    yaml_parts.append("  metrics:")
-    yaml_parts.append(f"    duration_seconds: {duration}")
-    yaml_parts.append(f"    commands_run: {_metrics['commands_run']}")
-    yaml_parts.append(f"    files_read: {_metrics['files_read']}")
-
-    yaml_parts.append("  blockers:" if blockers else "  blockers: []")
-    for b in blockers:
-        yaml_parts.append(f"    - type: {b['type']}")
-        yaml_parts.append(f"      ref: {b['ref']}")
-        yaml_parts.append(f"      summary: {b['summary']}")
-        yaml_parts.append(f"      suggested_action: {b['suggested_action']}")
-
-    yaml_parts.append("  side_effects:")
-    yaml_parts.append("    - kind: none")
-    yaml_parts.append("      ref: null")
-    yaml_parts.append('      summary: "No side effects."')
-
-    yaml_parts.append("  next_stage: 队列规划验证")
-
-    yaml_block = "\n".join(yaml_parts)
+    structured_block = json.dumps(structured, ensure_ascii=False, indent=2)
 
     # ── 拼接完整报告 ──
     report = "# 工单发现报告\n\n"
     report += "\n".join(sections)
     report += "\n\n---\n\n"
-    report += "```yaml\n"
-    report += yaml_block
+    report += "```json\n"
+    report += structured_block
     report += "\n```\n"
 
     return report
@@ -897,19 +860,47 @@ def main():
     passed = passed and c4
 
     # 5. 异常 state 被明确报告
-    c5 = len(anomalies) > 0 or True  # 正常时无需报告异常
+    try:
+        structured = extract_structured_output(report)
+        structured_anomalies = structured["outputs"].get("state_anomalies", [])
+        c5 = len(structured_anomalies) == len(anomalies)
+    except (ValueError, KeyError, json.JSONDecodeError):
+        c5 = False
     print(f"   5. 异常被报告: {'✅' if c5 else '❌'}")
     passed = passed and c5
 
     # 6. 结构化输出包含 discovered_issues 和 queue_view
-    c6 = "discovered_issues:" in report and "queue_view:" in report
+    try:
+        structured = extract_structured_output(report)
+        outputs = structured["outputs"]
+        evidence_refs = {e["ref"] for e in structured.get("evidence_refs", [])}
+        referenced_refs = {
+            ref
+            for decision in structured.get("decisions", [])
+            for ref in decision.get("evidence_refs", [])
+        }
+        c6 = (
+            isinstance(outputs.get("discovered_issues"), list)
+            and isinstance(outputs.get("queue_view"), list)
+            and referenced_refs.issubset(evidence_refs)
+        )
+    except (ValueError, KeyError, json.JSONDecodeError):
+        c6 = False
     print(f"   6. 结构化输出完整: {'✅' if c6 else '❌'}")
     passed = passed and c6
 
-    # 7. 没有写操作
-    # （本脚本未调用任何 Gitea POST/PATCH/DELETE，也未写 state 文件）
-    c7 = True
-    print(f"   7. 无写操作: {'✅' if c7 else '❌'}")
+    # 7. 没有外部写操作
+    try:
+        structured = extract_structured_output(report)
+        external_side_effects = structured.get("external_side_effects", [])
+        c7 = external_side_effects == [{
+            "kind": "none",
+            "ref": None,
+            "summary": "No Gitea, state, branch, or OpenCode side effects.",
+        }]
+    except (ValueError, KeyError, json.JSONDecodeError):
+        c7 = False
+    print(f"   7. 无外部写操作: {'✅' if c7 else '❌'}")
     passed = passed and c7
 
     print(f"\n   总体: {'✅ 通过' if passed else '❌ 不通过'}")

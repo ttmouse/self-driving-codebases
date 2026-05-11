@@ -1,0 +1,84 @@
+{
+  "description": "阶段1回归测试固定输入 - 覆盖多种issue状态",
+  "fixture_version": "1.0.0",
+  "inputs": {
+    "gitea_repos": [
+      {
+        "owner": "test-owner",
+        "name": "test-repo",
+        "open_issues_count": 4
+      },
+      {
+        "owner": "test-owner",
+        "name": "empty-repo",
+        "open_issues_count": 0
+      }
+    ],
+    "gitea_issues": {
+      "test-owner/test-repo": [
+        {
+          "number": 1,
+          "title": "Processed issue",
+          "state": "open",
+          "pull_request": null
+        },
+        {
+          "number": 2,
+          "title": "Claimed issue with valid branch",
+          "state": "open",
+          "pull_request": null
+        },
+        {
+          "number": 3,
+          "title": "Claimed issue but branch missing",
+          "state": "open",
+          "pull_request": null
+        },
+        {
+          "number": 4,
+          "title": "New issue to discover",
+          "state": "open",
+          "pull_request": null
+        }
+      ],
+      "test-owner/empty-repo": []
+    },
+    "gitea_branches": {
+      "test-owner/test-repo": ["main", "feat/issue-2"],
+      "test-owner/empty-repo": ["main"]
+    },
+    "state": {
+      "processed": {
+        "test-repo": [1]
+      },
+      "claimed": {
+        "2": {"repo": "test-repo", "branch": "feat/issue-2"},
+        "3": {"repo": "test-repo", "branch": "feat/issue-3-missing"}
+      },
+      "bootstrapped": {},
+      "last_run": "2026-05-01T00:00:00Z"
+    }
+  },
+  "expected_output": {
+    "status": "pass",
+    "stage": 1,
+    "stage_name": "工单发现验证",
+    "outputs": {
+      "repo_count": 2,
+      "repos_with_open_issues_count": 1,
+      "open_issues_count": 4,
+      "processed_issues_count": 1,
+      "claimed_issues_count": 1,
+      "new_issues_count": 1,
+      "abnormal_issues_count": 1
+    }
+  },
+  "validation_notes": {
+    "processed_issue": "issue-1 should be pipeline_state=processed",
+    "claimed_valid": "issue-2 should be pipeline_state=claimed (branch feat/issue-2 exists)",
+    "claimed_abnormal": "issue-3 should be pipeline_state=abnormal (branch feat/issue-3-missing does NOT exist)",
+    "new_issue": "issue-4 should be pipeline_state=new",
+    "queue_view": "should contain test-repo with issue 4",
+    "state_anomalies": "should detect claimed_branch_missing for issue-3"
+  }
+}

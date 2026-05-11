@@ -29,6 +29,21 @@ Hermes 主控的多 Agent 自动化研发流水线。当前项目按“任务生
 - Gitea API 能力受自托管版本限制，先验证再假设
 - 运行复盘只能生成改进提案，不能在业务 run 中直接改长期规则
 
+## Harness Principles
+
+这些原则优先级高于单个阶段文档的局部写法：
+
+- **AI-first**：阶段产物首先给下一个 AI agent 消费，人类阅读只是辅助。
+- **Contract-first**：每个阶段的主产物是结构化输出契约，不是 Markdown 叙事报告。
+- **Minimal handoff**：只把下一阶段必须消费的字段放进主输出；审计、调试、附录不能污染主输出。
+- **Structured source of truth**：如果自然语言说明和结构化输出冲突，以结构化输出为准，并将当前阶段标记为 blocked。
+- **Machine-parseable**：结构化输出必须可由标准库解析；优先使用 JSON。若使用 YAML，必须通过解析校验。
+- **Evidence-linked decisions**：所有关键决策必须引用 evidence_refs，不允许只有自然语言判断。
+- **Side-effect separation**：区分本地报告写入和外部副作用；Gitea、state、branch、OpenCode 副作用必须显式记录。
+- **No report bloat**：阶段报告不得为了“看起来完整”加入下一阶段不需要的长附录；需要时放 debug appendix，且不能作为下游输入。
+
+详见 `docs/agents/harness-principles.md`。
+
 ## Agent skills
 
 ### Issue tracker
