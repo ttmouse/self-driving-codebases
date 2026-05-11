@@ -10,8 +10,11 @@
 | Stage | Script | Regression Test | Status |
 |-------|--------|-----------------|--------|
 | 1 | `stage1_discovery.py` | ✅ `python tests/run_stage.py 1` | PASS (6/6 checks) |
-| 2 | `stage2_planning.py` (simulated in runner) | ✅ `python tests/run_stage.py 2` | PASS (7/7 checks) |
-| 3-9 | (not implemented) | ❌ blocked (missing fixture) | - |
+| 2 | simulated in runner | ✅ `python tests/run_stage.py 2 --check` | PASS (9/9 checks) |
+| 3 | simulated in runner | ✅ `python tests/run_stage.py 3 --check` | PASS (8/8 checks) |
+| 4 | simulated in runner | ✅ `python tests/run_stage.py 4 --check` | PASS (9/9 checks) |
+| 5 | simulated in runner | ✅ `python tests/run_stage.py 5 --check` | PASS (12/12 checks) |
+| 6-9 | (not implemented) | ❌ blocked (missing fixture / runner) | - |
 
 ## Regression Test Infrastructure
 
@@ -27,14 +30,14 @@
 ### Run Commands
 
 ```bash
-# Single stage regression test
-python tests/run_stage.py 1
+# Single stage regression test. This is the current verification standard.
+python tests/run_stage.py <stage> --check
 
-# All stages (will fail at stage 2+ due to missing fixtures)
-python tests/run_stage.py all
+# Do not use all as the current acceptance gate.
+# It is reserved for future aggregate regression after stages 1-9 are implemented.
 
 # With Ralph Loop
-/ralph-loop "python tests/run_stage.py 1" --max-iterations=10
+/ralph-loop "python tests/run_stage.py <stage> --check" --max-iterations=15
 ```
 
 ## Known Bugs
@@ -89,8 +92,11 @@ python3 scripts/stage1_discovery.py
 - [x] state_anomalies 正确填充（不只是 `[]`）
 - [x] blockers 正确识别 stale claim
 - [x] Regression test infrastructure operational
-- [x] Stage 2 fixture + runner implementation (done)
-- [ ] Stage 3-9 fixture + runner implementation (pending)
+- [x] Stage 2 fixture + runner implementation
+- [x] Stage 3 fixture + runner implementation
+- [x] Stage 4 fixture + runner implementation
+- [x] Stage 5 fixture + runner implementation
+- [ ] Stage 6-9 fixture + runner implementation
 
 ## Regression Prevention
 

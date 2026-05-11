@@ -57,6 +57,21 @@ STAGE3_REQUIRED_OUTPUTS = [
     "recommended_next_stage"
 ]
 
+# ── Stage 4 required outputs ──────────────────────────────
+STAGE4_REQUIRED_OUTPUTS = [
+    "issue",
+    "mission_goal",
+    "out_of_scope",
+    "milestones",
+    "approval_state",
+    "human_questions",
+    "parallel_allowed",
+    "recommended_next_stage"
+]
+
+# ── Valid approval states ────────────────────────────────
+VALID_APPROVAL_STATES = {"pending", "approved", "rejected", "needs_more_info"}
+
 # ── Valid classification values ────────────────────────────
 VALID_CLASSIFICATIONS = {
     "small_task",
@@ -74,6 +89,37 @@ VALID_NEXT_STAGES = {
     "人工补充",
     "关闭建议",
     "harness 同步"
+}
+
+# ── Stage 5 required outputs ──────────────────────────────
+STAGE5_REQUIRED_OUTPUTS = [
+    "contract_id",
+    "frozen",
+    "issue",
+    "task_goal",
+    "context_used",
+    "code_facts",
+    "assumptions",
+    "missing_information",
+    "allowed_files",
+    "forbidden_scope",
+    "concrete_tasks",
+    "acceptance_criteria",
+    "verification_commands",
+    "worker_required_output",
+    "tasks_markdown_path"
+]
+
+# ── Stage 5 forbidden scope enum ─────────────────────────
+VALID_FORBIDDEN_SCOPES = {
+    "do_not_modify_api_contracts",
+    "do_not_rewrite_module",
+    "do_not_delete_existing_functionality",
+    "do_not_change_existing_api_endpoints",
+    "do_not_add_external_dependencies",
+    "do_not_modify_config_files",
+    "do_not_rewrite_sidebar_component_logic",
+    "do_not_delete_existing_name_field"
 }
 
 
@@ -572,6 +618,403 @@ def validate_stage3(output: dict, fixture: dict = None) -> list[dict]:
     return checks
 
 
+def check_stage4_outputs(output: dict) -> tuple[bool, str]:
+    """Check stage 4 required output fields exist."""
+    outputs = output.get("outputs", {})
+    missing = [f for f in STAGE4_REQUIRED_OUTPUTS if f not in outputs]
+    return len(missing) == 0, f"missing: {missing}" if missing else "OK"
+
+
+def check_stage4_milestones_structure(output: dict) -> tuple[bool, list]:
+    """Check each milestone has required fields."""
+    outputs = output.get("outputs", {})
+    milestones = outputs.get("milestones", [])
+    failures = []
+    for idx, m in enumerate(milestones):
+        for field in ["milestone_id", "title", "goal", "expected_output", "validation_points", "recommended_first"]:
+            if field not in m:
+                failures.append(f"milestone[{idx}] missing '{field}'")
+    return len(failures) == 0, failures
+
+
+def check_stage4_approval_state(output: dict) -> tuple[bool, str]:
+    """Check approval_state is valid enum."""
+    outputs = output.get("outputs", {})
+    state = outputs.get("approval_state", "")
+    if state in VALID_APPROVAL_STATES:
+        return True, "OK"
+    return False, f"approval_state='{state}' not in {VALID_APPROVAL_STATES}"
+
+
+def check_stage4_human_questions(output: dict) -> tuple[bool, str]:
+    """Check human_questions is non-empty array."""
+    outputs = output.get("outputs", {})
+    questions = outputs.get("human_questions", [])
+    if not isinstance(questions, list):
+        return False, "human_questions is not a list"
+    if len(questions) == 0:
+        return False, "human_questions is empty"
+    return True, "OK"
+
+
+def check_stage4_blocker(output: dict) -> tuple[bool, str]:
+    """Check blockers contains awaiting_human_scope_approval."""
+    blockers = output.get("blockers", [])
+    has_approval_blocker = any(
+        b.get("blocker_type") == "awaiting_human_scope_approval"
+        for b in blockers
+    )
+    if has_approval_blocker:
+        return True, "OK"
+    return False, "missing awaiting_human_scope_approval blocker"
+
+
+def check_stage4_expected_output(output: dict, fixture: dict) -> tuple[bool, str]:
+    """Compare key fields against fixture.expected_output."""
+    expected = fixture.get("expected_output", {})
+    if not expected:
+        return True, "OK"
+
+    failures = []
+
+    if output.get("status") != expected.get("status"):
+        failures.append(f"status={output.get('status')} != expected={expected.get('status')}")
+    if output.get("stage") != expected.get("stage"):
+        failures.append(f"stage={output.get('stage')} != expected={expected.get('stage')}")
+    if output.get("stage_name") != expected.get("stage_name"):
+        failures.append(f"stage_name={output.get('stage_name')} != expected={expected.get('stage_name')}")
+
+    out = output.get("outputs", {})
+    exp_out = expected.get("outputs", {})
+
+    if "approval_state" in exp_out:
+        if out.get("approval_state") != exp_out.get("approval_state"):
+            failures.append(f"outputs.approval_state={out.get('approval_state')} != expected={exp_out.get('approval_state')}")
+
+    if "mission_goal" in exp_out:
+        if out.get("mission_goal") != exp_out.get("mission_goal"):
+            failures.append("outputs.mission_goal mismatch")
+
+    if "parallel_allowed" in exp_out:
+        if out.get("parallel_allowed") != exp_out.get("parallel_allowed"):
+            failures.append(f"outputs.parallel_allowed={out.get('parallel_allowed')} != expected={exp_out.get('parallel_allowed')}")
+
+    if "out_of_scope_count" in exp_out:
+        actual = len(out.get("out_of_scope", []))
+        expected_count = exp_out.get("out_of_scope_count")
+        if actual != expected_count:
+            failures.append(f"outputs.out_of_scope count={actual} != expected={expected_count}")
+
+    if "milestones_count" in exp_out:
+        actual = len(out.get("milestones", []))
+        expected_count = exp_out.get("milestones_count")
+        if actual != expected_count:
+            failures.append(f"outputs.milestones count={actual} != expected={expected_count}")
+
+    return len(failures) == 0, "; ".join(failures) if failures else "OK"
+
+
+def validate_stage4(output: dict, fixture: dict = None) -> list[dict]:
+    """Run all stage 4 specific validations."""
+    checks = []
+
+    passed, detail = check_stage4_outputs(output)
+    checks.append({
+        "name": "stage4_required_outputs",
+        "passed": passed,
+        "detail": detail
+    })
+
+    if passed:
+        passed, detail_list = check_stage4_milestones_structure(output)
+        for detail in detail_list:
+            checks.append({
+                "name": "stage4_milestone_structure",
+                "passed": passed,
+                "detail": detail
+            })
+
+    passed, detail = check_stage4_approval_state(output)
+    checks.append({
+        "name": "stage4_approval_state",
+        "passed": passed,
+        "detail": detail
+    })
+
+    passed, detail = check_stage4_human_questions(output)
+    checks.append({
+        "name": "stage4_human_questions",
+        "passed": passed,
+        "detail": detail
+    })
+
+    passed, detail = check_stage4_blocker(output)
+    checks.append({
+        "name": "stage4_blocker",
+        "passed": passed,
+        "detail": detail
+    })
+
+    passed, detail = check_no_external_side_effects(output)
+    checks.append({
+        "name": "no_external_side_effects",
+        "passed": passed,
+        "detail": detail
+    })
+
+    if fixture:
+        passed, detail = check_stage4_expected_output(output, fixture)
+        checks.append({
+            "name": "stage4_expected_output",
+            "passed": passed,
+            "detail": detail
+        })
+
+    return checks
+
+
+def check_stage5_outputs(output: dict) -> tuple[bool, str]:
+    """Check stage 5 required output fields exist."""
+    outputs = output.get("outputs", {})
+    missing = [f for f in STAGE5_REQUIRED_OUTPUTS if f not in outputs]
+    return len(missing) == 0, f"missing: {missing}" if missing else "OK"
+
+
+def check_stage5_contract_id(output: dict) -> tuple[bool, str]:
+    """Check contract_id follows naming pattern."""
+    outputs = output.get("outputs", {})
+    contract_id = outputs.get("contract_id", "")
+    if not contract_id:
+        return False, "contract_id is empty"
+    if "contract" not in contract_id:
+        return False, f"contract_id='{contract_id}' missing 'contract' keyword"
+    return True, "OK"
+
+
+def check_stage5_frozen(output: dict) -> tuple[bool, str]:
+    """Check contract is marked as frozen."""
+    outputs = output.get("outputs", {})
+    frozen = outputs.get("frozen", None)
+    if frozen is not True:
+        return False, f"frozen={frozen}, expected True"
+    return True, "OK"
+
+
+def check_stage5_allowed_files(output: dict) -> tuple[bool, list]:
+    """Check allowed_files are exact paths, not directory globs."""
+    outputs = output.get("outputs", {})
+    allowed = outputs.get("allowed_files", [])
+    failures = []
+    for f in allowed:
+        if "*" in f:
+            failures.append(f"allowed_files contains glob pattern: {f}")
+        if f.endswith("/"):
+            failures.append(f"allowed_files contains directory path: {f}")
+    return len(failures) == 0, failures
+
+
+def check_stage5_forbidden_scope(output: dict) -> tuple[bool, str]:
+    """Check forbidden_scope is non-empty."""
+    outputs = output.get("outputs", {})
+    forbidden = outputs.get("forbidden_scope", [])
+    if not forbidden:
+        return False, "forbidden_scope is empty"
+    return True, "OK"
+
+
+def check_stage5_forbidden_scope_enum(output: dict) -> tuple[bool, str]:
+    """Check forbidden_scope values are from VALID_FORBIDDEN_SCOPES enum."""
+    outputs = output.get("outputs", {})
+    forbidden = outputs.get("forbidden_scope", [])
+    invalid = [f for f in forbidden if f not in VALID_FORBIDDEN_SCOPES]
+    if invalid:
+        return False, f"invalid forbidden_scope values: {invalid}"
+    return True, "OK"
+
+
+def check_stage5_verification_commands(output: dict) -> tuple[bool, str]:
+    """Check verification_commands exist and have required fields."""
+    outputs = output.get("outputs", {})
+    commands = outputs.get("verification_commands", [])
+    if not commands:
+        return False, "verification_commands is empty"
+    for cmd in commands:
+        if "command" not in cmd:
+            return False, f"verification_command missing 'command' field: {cmd}"
+    return True, "OK"
+
+
+def check_stage5_acceptance_criteria(output: dict) -> tuple[bool, str]:
+    """Check acceptance_criteria is non-empty."""
+    outputs = output.get("outputs", {})
+    criteria = outputs.get("acceptance_criteria", [])
+    if not criteria:
+        return False, "acceptance_criteria is empty"
+    return True, "OK"
+
+
+def check_stage5_worker_required_output(output: dict) -> tuple[bool, str]:
+    """Check worker_required_output contains required fields."""
+    outputs = output.get("outputs", {})
+    required = outputs.get("worker_required_output", [])
+    required_fields = ["修改摘要", "修改文件列表", "验证命令结果", "未验证内容", "风险说明"]
+    missing = [f for f in required_fields if f not in required]
+    if missing:
+        return False, f"worker_required_output missing: {missing}"
+    return True, "OK"
+
+
+def check_stage5_expected_output(output: dict, fixture: dict) -> tuple[bool, str]:
+    """Compare key fields against fixture.expected_output."""
+    expected = fixture.get("expected_output", {})
+    if not expected:
+        return True, "OK"
+
+    failures = []
+
+    if output.get("status") != expected.get("status"):
+        failures.append(f"status={output.get('status')} != expected={expected.get('status')}")
+    if output.get("stage") != expected.get("stage"):
+        failures.append(f"stage={output.get('stage')} != expected={expected.get('stage')}")
+    if output.get("stage_name") != expected.get("stage_name"):
+        failures.append(f"stage_name={output.get('stage_name')} != expected={expected.get('stage_name')}")
+
+    out = output.get("outputs", {})
+    exp_out = expected.get("outputs", {})
+
+    if "contract_id_pattern" in exp_out:
+        contract_id = out.get("contract_id", "")
+        pattern = exp_out.get("contract_id_pattern")
+        if not contract_id.startswith(pattern):
+            failures.append(f"contract_id='{contract_id}' does not start with '{pattern}'")
+
+    if "frozen" in exp_out:
+        if out.get("frozen") != exp_out.get("frozen"):
+            failures.append(f"outputs.frozen={out.get('frozen')} != expected={exp_out.get('frozen')}")
+
+    if "allowed_files_count" in exp_out:
+        actual = len(out.get("allowed_files", []))
+        expected_count = exp_out.get("allowed_files_count")
+        if actual != expected_count:
+            failures.append(f"outputs.allowed_files count={actual} != expected={expected_count}")
+
+    if "forbidden_scope_count" in exp_out:
+        actual = len(out.get("forbidden_scope", []))
+        expected_count = exp_out.get("forbidden_scope_count")
+        if actual != expected_count:
+            failures.append(f"outputs.forbidden_scope count={actual} != expected={expected_count}")
+
+    if "acceptance_criteria_count" in exp_out:
+        actual = len(out.get("acceptance_criteria", []))
+        expected_count = exp_out.get("acceptance_criteria_count")
+        if actual != expected_count:
+            failures.append(f"outputs.acceptance_criteria count={actual} != expected={expected_count}")
+
+    if "verification_commands_count" in exp_out:
+        actual = len(out.get("verification_commands", []))
+        expected_count = exp_out.get("verification_commands_count")
+        if actual != expected_count:
+            failures.append(f"outputs.verification_commands count={actual} != expected={expected_count}")
+
+    if "task_goal_contains_sidebar" in exp_out and exp_out.get("task_goal_contains_sidebar"):
+        task_goal = out.get("task_goal", "")
+        if "sidebar" not in task_goal.lower():
+            failures.append(f"task_goal does not contain 'sidebar': {task_goal}")
+
+    if "task_goal_contains_custom_name" in exp_out and exp_out.get("task_goal_contains_custom_name"):
+        task_goal = out.get("task_goal", "")
+        if "name" not in task_goal.lower() and "名称" not in task_goal:
+            failures.append(f"task_goal does not contain custom name related text: {task_goal}")
+
+    return len(failures) == 0, "; ".join(failures) if failures else "OK"
+
+
+def validate_stage5(output: dict, fixture: dict = None) -> list[dict]:
+    """Run all stage 5 specific validations."""
+    checks = []
+
+    passed, detail = check_stage5_outputs(output)
+    checks.append({
+        "name": "stage5_required_outputs",
+        "passed": passed,
+        "detail": detail
+    })
+
+    passed, detail = check_stage5_contract_id(output)
+    checks.append({
+        "name": "stage5_contract_id",
+        "passed": passed,
+        "detail": detail
+    })
+
+    passed, detail = check_stage5_frozen(output)
+    checks.append({
+        "name": "stage5_frozen",
+        "passed": passed,
+        "detail": detail
+    })
+
+    passed, detail_list = check_stage5_allowed_files(output)
+    for detail in detail_list:
+        checks.append({
+            "name": "stage5_allowed_files_exact_paths",
+            "passed": passed,
+            "detail": detail
+        })
+
+    passed, detail = check_stage5_forbidden_scope(output)
+    checks.append({
+        "name": "stage5_forbidden_scope",
+        "passed": passed,
+        "detail": detail
+    })
+
+    passed, detail = check_stage5_forbidden_scope_enum(output)
+    checks.append({
+        "name": "stage5_forbidden_scope_enum",
+        "passed": passed,
+        "detail": detail
+    })
+
+    passed, detail = check_stage5_acceptance_criteria(output)
+    checks.append({
+        "name": "stage5_acceptance_criteria",
+        "passed": passed,
+        "detail": detail
+    })
+
+    passed, detail = check_stage5_verification_commands(output)
+    checks.append({
+        "name": "stage5_verification_commands",
+        "passed": passed,
+        "detail": detail
+    })
+
+    passed, detail = check_stage5_worker_required_output(output)
+    checks.append({
+        "name": "stage5_worker_required_output",
+        "passed": passed,
+        "detail": detail
+    })
+
+    passed, detail = check_no_external_side_effects(output)
+    checks.append({
+        "name": "no_external_side_effects",
+        "passed": passed,
+        "detail": detail
+    })
+
+    if fixture:
+        passed, detail = check_stage5_expected_output(output, fixture)
+        checks.append({
+            "name": "stage5_expected_output",
+            "passed": passed,
+            "detail": detail
+        })
+
+    return checks
+
+
 def validate(output: dict, stage: int = 1, fixture: dict = None) -> dict:
     """
     Run all validations on a structured_output.
@@ -619,6 +1062,12 @@ def validate(output: dict, stage: int = 1, fixture: dict = None) -> dict:
         checks.extend(stage_checks)
     elif stage == 3:
         stage_checks = validate_stage3(output, fixture)
+        checks.extend(stage_checks)
+    elif stage == 5:
+        stage_checks = validate_stage5(output, fixture)
+        checks.extend(stage_checks)
+    elif stage == 4:
+        stage_checks = validate_stage4(output, fixture)
         checks.extend(stage_checks)
 
     total = len(checks)

@@ -1,0 +1,221 @@
+{
+  "description": "阶段4回归测试固定输入 - complex_task场景（多模块重构，需要范围确认）",
+  "fixture_version": "1.0.0",
+  "inputs": {
+    "stage3_output": {
+      "run_id": "fixture-discovery-20260511",
+      "stage_attempt_id": "fixture-discovery-20260511-s3-a1",
+      "stage": 3,
+      "stage_name": "任务类型判断",
+      "status": "pass",
+      "generated_at": "2026-05-11T00:00:00Z",
+      "attempt": 1,
+      "policy_versions": {
+        "lifecycle_doc": "docs/任务生命周期.md",
+        "stage_guide": "docs/阶段执行指南.md",
+        "architecture_doc": "docs/架构设计.md",
+        "skill": null
+      },
+      "inputs": [
+        {
+          "name": "queue_planning_structured_output",
+          "source": "fixture.stage2_output",
+          "readonly": true
+        },
+        {
+          "name": "issue",
+          "source": "fixture.issue",
+          "readonly": true
+        },
+        {
+          "name": "repo_context",
+          "source": "fixture.repo_context",
+          "readonly": true
+        }
+      ],
+      "evidence_refs": [
+        {
+          "ref": "input-stage2",
+          "kind": "structured_output",
+          "source": "fixture.stage2_output",
+          "readonly": true,
+          "summary": "Stage 2 queue planning output from fixture"
+        },
+        {
+          "ref": "input-issue",
+          "kind": "structured_output",
+          "source": "fixture.issue",
+          "readonly": true,
+          "summary": "Issue #10 from fixture"
+        }
+      ],
+      "outputs": {
+        "issue": {
+          "owner": "test-owner",
+          "repo": "test-repo",
+          "issue_number": 10,
+          "title": "重构认证模块以支持多租户架构"
+        },
+        "classification": "complex_task",
+        "classification_reason": "spans_multiple_modules_requires_coordinated_changes",
+        "code_facts": [
+          {
+            "fact": "auth module uses single-tenant design",
+            "file": "src/auth/index.ts",
+            "line": 42
+          },
+          {
+            "fact": "no tenant isolation in data layer",
+            "file": "src/db/models.ts",
+            "line": 15
+          }
+        ],
+        "searched_terms": ["tenant", "multi-tenant", "auth", "isolation"],
+        "likely_files": [
+          "src/auth/index.ts",
+          "src/db/models.ts",
+          "src/middleware/tenant.ts"
+        ],
+        "missing_information": [],
+        "risks": [
+          {
+            "risk": "breaking_existing_single_tenant_users",
+            "description": "重构可能破坏现有单租户用户的认证流程",
+            "severity": "high"
+          },
+          {
+            "risk": "database_migration_complexity",
+            "description": "多租户数据迁移需要协调多个服务",
+            "severity": "medium"
+          }
+        ],
+        "recommended_next_stage": "范围确认"
+      },
+      "decisions": [
+        {
+          "decision": "classify_issue",
+          "reason": "spans_multiple_modules_requires_coordinated_changes",
+          "evidence_refs": ["input-stage2", "input-issue"],
+          "evidence_summary": [
+            "Issue #10 requires changes across auth, db, and middleware modules"
+          ]
+        }
+      ],
+      "failure": null,
+      "metrics": {
+        "duration_seconds": 0.01,
+        "commands_run": 0,
+        "files_read": 3
+      },
+      "blockers": [],
+      "side_effects": [],
+      "external_side_effects": [
+        {
+          "kind": "none",
+          "ref": null,
+          "summary": "No external side effects."
+        }
+      ],
+      "next_stage": "范围确认"
+    },
+    "issue": {
+      "owner": "test-owner",
+      "repo": "test-repo",
+      "issue_number": 10,
+      "title": "重构认证模块以支持多租户架构",
+      "body": "我们当前的认证模块只支持单租户架构，需要重构为多租户架构以支持多个独立组织。\n\n具体需求：\n1. 用户体系支持租户隔离\n2. 认证流程需要区分租户上下文\n3. 数据层需要添加租户ID字段\n4. API网关需要解析租户令牌\n\n这个改动涉及多个模块，建议分阶段实施。",
+      "state": "open"
+    },
+    "repo_context": {
+      "owner": "test-owner",
+      "repo": "test-repo",
+      "has_harness": true,
+      "has_source_code": true,
+      "harness_files": [
+        "AGENTS.md",
+        "CONTEXT-MAP.md",
+        ".harness/commands.md",
+        ".harness/working-boundaries.md"
+      ],
+      "source_files": [
+        "src/auth/index.ts",
+        "src/db/models.ts",
+        "src/middleware/tenant.ts",
+        "src/api/gateway.ts"
+      ]
+    },
+    "claimed_issues": []
+  },
+  "expected_output": {
+    "status": "needs_human",
+    "stage": 4,
+    "stage_name": "范围确认",
+    "outputs": {
+      "issue": {
+        "owner": "test-owner",
+        "repo": "test-repo",
+        "issue_number": 10,
+        "title": "重构认证模块以支持多租户架构"
+      },
+      "mission_goal": "重构认证模块以支持多租户架构，支持多个独立组织的隔离认证",
+      "out_of_scope": [
+        "不修改现有单租户用户的默认行为",
+        "不迁移已有数据",
+        "不涉及支付模块"
+      ],
+      "milestones": [
+        {
+          "milestone_id": "m1",
+          "title": "数据层租户隔离",
+          "goal": "在User和Session模型中添加tenant_id字段",
+          "expected_output": "User和Session模型包含tenant_id，外键关系正确",
+          "validation_points": [
+            "User模型有tenant_id字段",
+            "Session模型有tenant_id字段",
+            "外键关系正确"
+          ],
+          "risks": [
+            "可能需要数据库迁移"
+          ],
+          "recommended_first": true
+        },
+        {
+          "milestone_id": "m2",
+          "title": "认证流程多租户支持",
+          "goal": "修改认证中间件以解析和验证租户上下文",
+          "expected_output": "认证中间件能正确解析请求中的租户标识",
+          "validation_points": [
+            "中间件能提取tenant_id",
+            "无效租户返回401",
+            "未提供租户时使用默认租户"
+          ],
+          "risks": [
+            "可能影响现有认证流程"
+          ],
+          "recommended_first": false
+        },
+        {
+          "milestone_id": "m3",
+          "title": "API网关租户解析",
+          "goal": "在API网关层添加租户令牌解析",
+          "expected_output": "API网关能解析并传递租户信息到下游服务",
+          "validation_points": [
+            "网关能解析租户令牌",
+            "租户信息正确传递到下游",
+            "错误处理正确"
+          ],
+          "risks": [],
+          "recommended_first": false
+        }
+      ],
+      "approval_state": "pending",
+      "human_questions": [
+        "是否需要保持向后兼容单租户用户？",
+        "租户隔离是硬隔离还是软隔离？",
+        "是否需要支持跨租户访问的特殊场景？"
+      ],
+      "parallel_allowed": false,
+      "recommended_next_stage": "人工确认"
+    }
+  }
+}

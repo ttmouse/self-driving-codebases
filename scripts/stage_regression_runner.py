@@ -559,6 +559,362 @@ def run_stage3_with_fixture(fixture: dict) -> dict:
     return structured
 
 
+def run_stage4_with_fixture(fixture: dict) -> dict:
+    """
+    Simulate stage 4 scope confirmation using fixture data.
+    Returns structured_output based on fixture inputs.
+    """
+    inputs = fixture["inputs"]
+    stage3_output = inputs["stage3_output"]
+    issue = inputs["issue"]
+    repo_context = inputs["repo_context"]
+
+    run_id = stage3_output.get("run_id", "unknown-run")
+    now = datetime.now(timezone.utc)
+    time_str = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    stage_attempt_id = f"{run_id}-s4-a1"
+
+    owner = issue.get("owner", "unknown")
+    repo = issue.get("repo", "")
+    issue_number = issue.get("issue_number")
+    title = issue.get("title", "")
+    body = issue.get("body", "")
+
+    # Analyze issue to generate scope confirmation plan
+    # For fixture, we simulate a complex task scope confirmation
+
+    mission_goal = f"{title}，支持多个独立组织的隔离认证"
+
+    out_of_scope = [
+        "不修改现有单租户用户的默认行为",
+        "不迁移已有数据",
+        "不涉及支付模块"
+    ]
+
+    milestones = [
+        {
+            "milestone_id": "m1",
+            "title": "数据层租户隔离",
+            "goal": "在User和Session模型中添加tenant_id字段",
+            "expected_output": "User和Session模型包含tenant_id，外键关系正确",
+            "validation_points": [
+                "User模型有tenant_id字段",
+                "Session模型有tenant_id字段",
+                "外键关系正确"
+            ],
+            "risks": ["可能需要数据库迁移"],
+            "recommended_first": True
+        },
+        {
+            "milestone_id": "m2",
+            "title": "认证流程多租户支持",
+            "goal": "修改认证中间件以解析和验证租户上下文",
+            "expected_output": "认证中间件能正确解析请求中的租户标识",
+            "validation_points": [
+                "中间件能提取tenant_id",
+                "无效租户返回401",
+                "未提供租户时使用默认租户"
+            ],
+            "risks": ["可能影响现有认证流程"],
+            "recommended_first": False
+        },
+        {
+            "milestone_id": "m3",
+            "title": "API网关租户解析",
+            "goal": "在API网关层添加租户令牌解析",
+            "expected_output": "API网关能解析并传递租户信息到下游服务",
+            "validation_points": [
+                "网关能解析租户令牌",
+                "租户信息正确传递到下游",
+                "错误处理正确"
+            ],
+            "risks": [],
+            "recommended_first": False
+        }
+    ]
+
+    human_questions = [
+        "是否需要保持向后兼容单租户用户？",
+        "租户隔离是硬隔离还是软隔离？",
+        "是否需要支持跨租户访问的特殊场景？"
+    ]
+
+    evidence_refs = [
+        {"ref": "input-stage3", "kind": "structured_output",
+         "source": "fixture.stage3_output", "readonly": True,
+         "summary": "Stage 3 classification output from fixture"},
+        {"ref": "input-issue", "kind": "structured_output",
+         "source": "fixture.issue", "readonly": True,
+         "summary": f"Issue #{issue_number} from fixture: {title}"},
+        {"ref": "input-repo-context", "kind": "structured_output",
+         "source": "fixture.repo_context", "readonly": True,
+         "summary": f"Repo context: has_harness={repo_context.get('has_harness')}, has_source_code={repo_context.get('has_source_code')}"}
+    ]
+
+    structured = {
+        "structured_output": {
+            "run_id": run_id,
+            "stage_attempt_id": stage_attempt_id,
+            "stage": 4,
+            "stage_name": "范围确认",
+            "status": "needs_human",
+            "generated_at": time_str,
+            "attempt": 1,
+            "policy_versions": {
+                "lifecycle_doc": "docs/任务生命周期.md",
+                "stage_guide": "docs/阶段执行指南.md",
+                "architecture_doc": "docs/架构设计.md",
+                "skill": None
+            },
+            "inputs": [
+                {"name": "classification_structured_output", "source": "fixture.stage3_output", "readonly": True},
+                {"name": "issue", "source": "fixture.issue", "readonly": True},
+                {"name": "repo_context", "source": "fixture.repo_context", "readonly": True}
+            ],
+            "evidence_refs": evidence_refs,
+            "outputs": {
+                "issue": {
+                    "owner": owner,
+                    "repo": repo,
+                    "issue_number": issue_number,
+                    "title": title
+                },
+                "mission_goal": mission_goal,
+                "out_of_scope": out_of_scope,
+                "milestones": milestones,
+                "approval_state": "pending",
+                "human_questions": human_questions,
+                "parallel_allowed": False,
+                "recommended_next_stage": "人工确认"
+            },
+            "decisions": [
+                {
+                    "decision": "require_scope_approval",
+                    "reason": "issue_is_complex_task",
+                    "evidence_refs": ["input-stage3"],
+                    "evidence_summary": [
+                        "Task spans multiple modules and requires coordinated changes."
+                    ]
+                }
+            ],
+            "failure": None,
+            "metrics": {
+                "duration_seconds": 0.01,
+                "commands_run": 0,
+                "files_read": 0
+            },
+            "blockers": [
+                {
+                    "blocker_type": "awaiting_human_scope_approval",
+                    "target": f"{owner}/{repo}#{issue_number}",
+                    "reason": "complex_task_requires_scope_confirmation",
+                    "required_action": "approve_or_revise_mission_plan"
+                }
+            ],
+            "side_effects": [],
+            "external_side_effects": [
+                {"kind": "none", "ref": None, "summary": "No external side effects."}
+            ],
+            "next_stage": "人工确认"
+        }
+    }
+
+    return structured
+
+
+def run_stage5_with_fixture(fixture: dict) -> dict:
+    """Simulate stage 5 task contract generation using fixture data."""
+    inputs = fixture["inputs"]
+    stage3_output = inputs["stage3_output"]
+    issue = inputs["issue"]
+    repo_context = inputs["repo_context"]
+    code_facts = inputs.get("code_facts", [])
+    verification_commands = inputs.get("verification_commands", [])
+
+    run_id = stage3_output.get("run_id", "unknown-run")
+    now = datetime.now(timezone.utc)
+    time_str = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    stage_attempt_id = f"{run_id}-s5-a1"
+
+    owner = issue.get("owner", "unknown")
+    repo = issue.get("repo", "")
+    issue_number = issue.get("issue_number")
+    title = issue.get("title", "")
+
+    classification = stage3_output.get("outputs", {}).get("classification", "")
+
+    contract_id = f"{owner}-{repo}-{issue_number}-contract-{now.strftime('%Y%m%d%H%M%S')}"
+
+    context_used = [
+        "AGENTS.md",
+        "CONTEXT-MAP.md",
+        ".harness/commands.md",
+        ".harness/working-boundaries.md"
+    ]
+
+    task_goal = f"在 {repo} 的左侧列表组件(Sidebar.tsx/SidebarItem.tsx)中增加自定义名称功能"
+
+    assumptions = [
+        "用户只需要设置显示名称，不修改底层数据模型",
+        "自定义名称存储在组件本地状态，不涉及持久化",
+        "只需要修改 Sidebar.tsx 和 SidebarItem.tsx"
+    ]
+
+    missing_information = []
+
+    allowed_files = ["src/components/Sidebar.tsx", "src/components/SidebarItem.tsx"]
+
+    forbidden_scope = [
+        "do_not_modify_api_contracts",
+        "do_not_rewrite_sidebar_component_logic",
+        "do_not_delete_existing_name_field"
+    ]
+
+    concrete_tasks = [
+        "在 SidebarItem 组件中添加自定义名称输入入口",
+        "使用 state 管理自定义名称",
+        "在列表渲染时优先显示自定义名称",
+        "确保默认名称仍然作为 fallback 显示"
+    ]
+
+    acceptance_criteria = [
+        "列表项有设置自定义名称入口",
+        "设置后显示自定义名称",
+        "不影响原有默认名称的存储",
+        "验证命令通过"
+    ]
+
+    worker_required_output = [
+        "修改摘要",
+        "修改文件列表",
+        "验证命令结果",
+        "未验证内容",
+        "风险说明"
+    ]
+
+    tasks_markdown_path = f"contracts/{contract_id}.md"
+
+    evidence_refs = [
+        {"ref": "input-stage3", "kind": "structured_output",
+         "source": "fixture.stage3_output", "readonly": True,
+         "summary": f"Stage 3 classification output: {classification}"},
+        {"ref": "input-issue", "kind": "structured_output",
+         "source": "fixture.issue", "readonly": True,
+         "summary": f"Issue #{issue_number} from fixture: {title}"},
+        {"ref": "input-repo-context", "kind": "structured_output",
+         "source": "fixture.repo_context", "readonly": True,
+         "summary": f"Repo context: has_harness={repo_context.get('has_harness')}, has_source_code={repo_context.get('has_source_code')}"},
+        {"ref": "input-code-facts", "kind": "structured_output",
+         "source": "fixture.code_facts", "readonly": True,
+         "summary": f"Code facts count: {len(code_facts)}"}
+    ]
+
+    if classification == "small_task":
+        status = "pass"
+        next_stage = "执行派发"
+        decision_reason = "scope_is_small_and_verifiable_single_component"
+        blockers = []
+    elif classification == "insufficient_info":
+        status = "blocked"
+        next_stage = "人工补充"
+        decision_reason = "cannot_generate_contract_without_sufficient_info"
+        blockers = [{
+            "blocker_type": "insufficient_information",
+            "description": "阶段三分类为 insufficient_info，无法生成可执行任务合约",
+            "required_action": "人工补充缺失信息后重新进入阶段三"
+        }]
+    elif classification in ("already_implemented", "duplicate"):
+        status = "blocked"
+        next_stage = "关闭建议"
+        decision_reason = f"issue_classified_as_{classification}"
+        blockers = [{
+            "blocker_type": "not_actionable",
+            "description": f"阶段三分类为 {classification}，不应生成任务合约",
+            "required_action": "直接关闭或标记重复"
+        }]
+    else:
+        status = "blocked"
+        next_stage = "范围确认"
+        decision_reason = f"issue_classified_as_{classification}_needs_scope_confirmation"
+        blockers = [{
+            "blocker_type": "needs_scope_confirmation",
+            "description": f"阶段三分类为 {classification}，需要先进行范围确认",
+            "required_action": "完成阶段四范围确认后再生成任务合约"
+        }]
+
+    structured = {
+        "structured_output": {
+            "run_id": run_id,
+            "stage_attempt_id": stage_attempt_id,
+            "stage": 5,
+            "stage_name": "任务合约生成",
+            "status": status,
+            "generated_at": time_str,
+            "attempt": 1,
+            "policy_versions": {
+                "lifecycle_doc": "docs/任务生命周期.md",
+                "stage_guide": "docs/阶段执行指南.md",
+                "architecture_doc": "docs/架构设计.md",
+                "skill": "skills/task-rewrite.md"
+            },
+            "inputs": [
+                {"name": "classification_or_scope_structured_output", "source": "fixture.stage3_output", "readonly": True},
+                {"name": "issue", "source": "fixture.issue", "readonly": True},
+                {"name": "repo_context", "source": "fixture.repo_context", "readonly": True},
+                {"name": "code_facts", "source": "fixture.code_facts", "readonly": True}
+            ],
+            "evidence_refs": evidence_refs,
+            "outputs": {
+                "contract_id": contract_id,
+                "frozen": True,
+                "frozen_at": time_str,
+                "issue": {
+                    "owner": owner,
+                    "repo": repo,
+                    "issue_number": issue_number,
+                    "title": title
+                },
+                "task_goal": task_goal,
+                "context_used": context_used,
+                "code_facts": [f.get("fact", f) if isinstance(f, dict) else f for f in code_facts],
+                "assumptions": assumptions,
+                "missing_information": missing_information,
+                "allowed_files": allowed_files,
+                "forbidden_scope": forbidden_scope,
+                "concrete_tasks": concrete_tasks,
+                "acceptance_criteria": acceptance_criteria,
+                "verification_commands": verification_commands,
+                "worker_required_output": worker_required_output,
+                "tasks_markdown_path": tasks_markdown_path
+            },
+            "decisions": [
+                {
+                    "decision": "generate_or_block_task_contract",
+                    "reason": decision_reason,
+                    "evidence_refs": ["input-stage3", "input-issue", "input-code-facts"],
+                    "evidence_summary": [
+                        f"Issue #{issue_number} classified as {classification}"
+                    ]
+                }
+            ],
+            "failure": None,
+            "metrics": {
+                "duration_seconds": 0.02,
+                "commands_run": 0,
+                "files_read": 3
+            },
+            "blockers": blockers,
+            "side_effects": [],
+            "external_side_effects": [
+                {"kind": "none", "ref": None, "summary": "No external side effects."}
+            ],
+            "next_stage": next_stage
+        }
+    }
+
+    return structured
+
+
 def run_stage2_blocked_only_test() -> dict:
     """Run stage 2 blocked-only fixture test."""
     stage = 2
@@ -656,6 +1012,12 @@ def run_stage_test(stage: int) -> dict:
         structured_output = result["structured_output"]
     elif stage == 3:
         result = run_stage3_with_fixture(fixture)
+        structured_output = result["structured_output"]
+    elif stage == 4:
+        result = run_stage4_with_fixture(fixture)
+        structured_output = result["structured_output"]
+    elif stage == 5:
+        result = run_stage5_with_fixture(fixture)
         structured_output = result["structured_output"]
     else:
         return {

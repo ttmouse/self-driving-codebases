@@ -1,0 +1,222 @@
+{
+  "description": "阶段5回归测试固定输入 - 小任务场景（来自阶段三的small_task分类）",
+  "fixture_version": "1.0.0",
+  "inputs": {
+    "stage3_output": {
+      "run_id": "gitea-testowner-testrepo-5-20260511143000",
+      "stage_attempt_id": "gitea-testowner-testrepo-5-20260511143000-s3-a1",
+      "stage": 3,
+      "stage_name": "任务类型判断",
+      "status": "pass",
+      "generated_at": "2026-05-11T14:30:00Z",
+      "attempt": 1,
+      "policy_versions": {
+        "lifecycle_doc": "docs/任务生命周期.md",
+        "stage_guide": "docs/阶段执行指南.md",
+        "architecture_doc": "docs/架构设计.md",
+        "skill": null
+      },
+      "inputs": [
+        {
+          "name": "queue_planning_structured_output",
+          "source": "fixture.stage2_output",
+          "readonly": true
+        },
+        {
+          "name": "issue",
+          "source": "fixture.issue",
+          "readonly": true
+        },
+        {
+          "name": "repo_context",
+          "source": "fixture.repo_context",
+          "readonly": true
+        }
+      ],
+      "evidence_refs": [
+        {
+          "ref": "input-stage2",
+          "kind": "structured_output",
+          "source": "fixture.stage2_output",
+          "readonly": true,
+          "summary": "Stage 2 queue planning output"
+        },
+        {
+          "ref": "input-issue",
+          "kind": "structured_output",
+          "source": "fixture.issue",
+          "readonly": true,
+          "summary": "Issue #5: 希望左侧列表里面能够新增加一个自定义名称"
+        },
+        {
+          "ref": "input-repo-context",
+          "kind": "structured_output",
+          "source": "fixture.repo_context",
+          "readonly": true,
+          "summary": "Repo has harness with AGENTS.md, CONTEXT-MAP.md"
+        }
+      ],
+      "outputs": {
+        "issue": {
+          "owner": "testowner",
+          "repo": "testrepo",
+          "issue_number": 5,
+          "title": "希望左侧列表里面能够新增加一个自定义名称"
+        },
+        "classification": "small_task",
+        "classification_reason": "target_clear_scope_limited_single_file",
+        "code_facts": [
+          "左侧列表组件位于 src/components/Sidebar.tsx",
+          "列表项使用 name 字段显示",
+          "没有找到现有的别名/自定义名称功能"
+        ],
+        "searched_terms": ["sidebar", "左侧列表", "name", "alias"],
+        "likely_files": ["src/components/Sidebar.tsx"],
+        "missing_information": [],
+        "risks": [],
+        "recommended_next_stage": "任务合约生成"
+      },
+      "decisions": [
+        {
+          "decision": "classify_issue",
+          "reason": "target_clear_scope_limited_single_file",
+          "evidence_refs": ["input-issue", "input-repo-context"],
+          "evidence_summary": [
+            "Issue #5 classified as small_task: target file is clear (Sidebar.tsx), scope limited to one component, no existing alias feature found"
+          ]
+        }
+      ],
+      "failure": null,
+      "metrics": {
+        "duration_seconds": 0.02,
+        "commands_run": 2,
+        "files_read": 3
+      },
+      "blockers": [],
+      "side_effects": [],
+      "external_side_effects": [
+        {
+          "kind": "none",
+          "ref": null,
+          "summary": "No external side effects."
+        }
+      ],
+      "next_stage": "任务合约生成"
+    },
+    "issue": {
+      "owner": "testowner",
+      "repo": "testrepo",
+      "issue_number": 5,
+      "title": "希望左侧列表里面能够新增加一个自定义名称",
+      "body": "## 问题描述\n用户希望在左侧的列表里面能够新增加一个自定义名称功能。\n\n## 期望行为\n1. 每个列表项可以设置一个自定义名称\n2. 自定义名称会覆盖默认名称显示\n3. 设置后会在界面上显示自定义名称\n\n## 验收标准\n- [ ] 列表项有设置自定义名称入口\n- [ ] 设置后显示自定义名称\n- [ ] 不影响原有默认名称的存储",
+      "state": "open"
+    },
+    "repo_context": {
+      "owner": "testowner",
+      "repo": "testrepo",
+      "has_harness": true,
+      "has_source_code": true,
+      "harness_files": [
+        "AGENTS.md",
+        "CONTEXT-MAP.md",
+        ".harness/commands.md",
+        ".harness/working-boundaries.md"
+      ],
+      "source_files": [
+        "src/components/Sidebar.tsx",
+        "src/components/SidebarItem.tsx",
+        "src/types/index.ts"
+      ]
+    },
+    "code_facts": [
+      {
+        "fact": "左侧列表组件位于 src/components/Sidebar.tsx",
+        "source": "code_search",
+        "evidence_ref": "code-fact-001"
+      },
+      {
+        "fact": "列表项使用 name 字段显示文本",
+        "source": "code_search",
+        "evidence_ref": "code-fact-002"
+      },
+      {
+        "fact": "没有找到现有的别名/自定义名称功能",
+        "source": "code_search",
+        "evidence_ref": "code-fact-003"
+      },
+      {
+        "fact": "SidebarItem 组件接受 id, name, icon 等 props",
+        "source": "file_excerpt:src/components/Sidebar.tsx:40",
+        "evidence_ref": "code-fact-004"
+      }
+    ],
+    "verification_commands": [
+      {
+        "command": "npm run build",
+        "required": true,
+        "timeout_seconds": 300,
+        "description": "构建必须通过"
+      },
+      {
+        "command": "npm run lint",
+        "required": false,
+        "timeout_seconds": 60,
+        "description": "Lint 检查"
+      },
+      {
+        "command": "npm test -- --testPathPattern=Sidebar",
+        "required": true,
+        "timeout_seconds": 120,
+        "description": "Sidebar 相关测试必须通过"
+      }
+    ]
+  },
+  "expected_output": {
+    "status": "pass",
+    "stage": 5,
+    "stage_name": "任务合约生成",
+    "outputs": {
+      "contract_id_pattern": "testowner-testrepo-5-contract-",
+      "frozen": true,
+      "issue_title": "希望左侧列表里面能够新增加一个自定义名称",
+      "allowed_files_count": 2,
+      "forbidden_scope_count": 3,
+      "acceptance_criteria_count": 4,
+      "verification_commands_count": 3,
+      "worker_required_output_count": 5,
+      "task_goal_contains_sidebar": true,
+      "task_goal_contains_custom_name": true
+    }
+  },
+  "validation_notes": {
+    "small_task_scenario": "Issue #5 classified as small_task by stage 3, targeting Sidebar.tsx for custom name feature",
+    "expected_contract_fields": [
+      "contract_id",
+      "frozen",
+      "issue",
+      "task_goal",
+      "context_used",
+      "code_facts",
+      "assumptions",
+      "missing_information",
+      "allowed_files",
+      "forbidden_scope",
+      "concrete_tasks",
+      "acceptance_criteria",
+      "verification_commands",
+      "worker_required_output",
+      "tasks_markdown_path"
+    ],
+    "forbidden_scope_expected": [
+      "do_not_modify_api_contracts",
+      "do_not_rewrite_sidebar_component_logic",
+      "do_not_delete_existing_name_field"
+    ],
+    "acceptance_criteria_expected": [
+      "列表项有设置自定义名称入口",
+      "设置后显示自定义名称",
+      "不影响原有默认名称的存储",
+      "验证命令通过"
+    ]
+  }
+}
