@@ -4,42 +4,39 @@
 
 ## 目标
 
-让 Hermes 作为主控 Agent，串联 Gitea Issue → Task Rewrite → OpenCode 执行 → Evaluation 的完整流程，实现真正的自动化闭环。
+让 Hermes 作为主控，串联 **Gitea 工单 → 任务拆解 → AI执行 → 验证** 的完整流程，实现自动化闭环。
 
 ## 架构
 
 ```
 Hermes（主控）
-├── 心跳触发（cron job）
-├── 扫描层（读取 Gitea Issue 状态）
+├── 定时触发（每分钟检查一次）
+├── 扫描层（读取 Gitea 工单状态）
 ├── 推理层（Skill 执行）
-│   ├── intake判断
-│   ├── Task Rewrite（生成 tasks.md）
+│   ├── intake判断（判断工单能不能执行）
+│   ├── Task Rewrite（生成任务清单）
 │   └── evaluation（验证结果）
-└── 执行层（dispatch OpenCode 子 Agent）
+└── 执行层（派给 OpenCode AI 去执行）
 
-Python Poller（传感器）
+Python 脚本（定时任务）
 ├── Gitea API 调用
 ├── 状态文件读写
-└── Issue 状态更新
+└── 工单状态更新
 ```
-
-## 核心参考
-
-- Cursor 多 Agent 编排经验：参考/cursor_self_driving_codebases.md
 
 ## 推进步骤
 
-- [ ] 第一步：Task Rewrite 单独跑通（用 WEB-share #1 验证）
-- [ ] 第二步：Task Rewrite Skill 化
-- [ ] 第三步：接入 poller 状态文件
-- [ ] 第四步：evaluation Skill
+- [x] 第一步：任务拆解单独跑通（用 WEB-share #1 验证）
+- [x] 第二步：第一层过滤优化（只查有工单的项目）
+- [ ] 第三步：集成测试（完整流程跑通）
 
-## 目录结构
+## 核心文件
 
-```
-docs/           - 项目文档
-scripts/        - 脚本
-skills/         - Hermes Skills
-tests/          - 测试用例
-```
+| 文件 | 说明 |
+|------|------|
+| `scripts/gitea_issue_poller.py` | 工单轮询脚本 |
+| `docs/架构设计.md` | 架构文档 |
+
+## 项目学习
+
+项目学习已存到 Nowledge Mem（id: 05d9bfaa）。
